@@ -3,8 +3,8 @@
 以保固維修紀錄「事後驗證」評論準確度的評鑑資料庫。評論者在評論中指出產品可能出現的問題；之後企業匯入的保固紀錄若出現同類故障，該則評論判定為「事後被證實」，評論者依預測準確度取得貢獻分。
 
 - **技術**：MySQL 8.0 / 8.4、SQL（DDL、DML、檢視表、預存程序、交易、視窗函式）、Python（bcrypt 密碼雜湊示範）
-- **規模**：10 張資料表、2 個檢視表、2 個預存程序、10 段示範查詢，附範例資料可直接執行
-- **線上 Demo**：`demo.html`，右上角切換 Admin、Company、KOL、unpaid User、User 五種帳號類型，各自看到不同的畫面（KOL 排行、最新評論、產品評分、企業參訪排行 TOP5 等）。頁面只呈現查詢結果，不需安裝 MySQL（以 GitHub Pages 發布，網址見右側 About）
+- **規模**：24 張資料表、4 個檢視表、2 個預存程序、16 段示範查詢，附範例資料可直接執行
+- **線上 Demo**：`demo.html`，右上角切換 Admin、Company、KOL、unpaid User、User 五種帳號類型，各自看到不同的畫面（評論核實信號燈、KOL 排行、洽談行事曆、企業參訪排行、銷售獎金預測、家電熱度與評論搜尋等）。頁面只呈現查詢結果，不需安裝 MySQL（以 GitHub Pages 發布，網址見右側 About）
 - **其他頁面**：系統藍圖 `index.html`、作品說明 `portfolio.html`
 
 ## 解決的問題
@@ -71,7 +71,7 @@ erDiagram
         INT user_id PK
         VARCHAR email UK
         CHAR password_hash "bcrypt 60 字元"
-        ENUM role "reviewer / company / admin"
+        ENUM role "reviewer / member / company / admin"
         INT reviewer_id FK
         ENUM status "active / locked / disabled"
     }
@@ -96,7 +96,9 @@ erDiagram
     }
 ```
 
-評鑑核心 6 張表的完整欄位圖：[docs/er_diagram.png](docs/er_diagram.png)
+上圖為評鑑核心與帳號、企業參訪模組。全部 24 張資料表與外鍵（依模組分色）：
+
+![完整 ER 圖](docs/er_full.png)
 
 ## 資料表
 
@@ -147,6 +149,21 @@ erDiagram
 Q10 優先扶持名單（準確度 ≥ 50%、參訪低於平均 10.0 次）：阿哲（3 次，100%）、Ivy（5 次，100%）。流量第一的 Ken 沒有任何預測，準確度最高的阿哲流量最低，流量與判斷品質並不一致，這正是需要主動分配資源的原因。
 
 使用技術：CTE（`WITH`）、視窗函式 `RANK()`、`COUNT(DISTINCT)`、條件聚合、`LIMIT`。
+
+## 平台營運模組（v4）
+
+`sql/08_platform.sql` 新增 14 張資料表與 2 個檢視表：
+
+| 模組 | 資料表 | 說明 |
+|---|---|---|
+| 帳號與權限 | `account_profiles`、`admins`、`permissions`、`role_permissions`、`user_sessions` | 實名或匿名、電話、地址、喜愛品牌、品牌資源；管理員分專員與主管；角色權限對照。登入次數、最新登入、平均停留時間由 `v_account_activity` 從紀錄計算，不另存 |
+| 企業 | `companies` 新增欄位、`company_accounts` | 一般折扣、A/B/C 級折扣、剩餘優惠點數 |
+| 評論核實 | `review_verifications`、`verification_events` | 三個信號燈（購買憑證、客訴照片、同型號客訴 ≥ 3 件）；分派、點開、核實、審核完成、主管確認各記時間與人員 |
+| 站內信與面談 | `messages`、`meeting_requests` | 面談申請須勾選免責聲明（`CHECK`） |
+| 家電熱度 | `product_views` | 本月熱度 TOP10 |
+| 銷售獎金預測 | `sales_contests`、`contest_entries`、`referral_orders` | 規則見 [docs/SALES_CONTEST.md](docs/SALES_CONTEST.md)；獎金以產生欄位計算，退貨自動歸零 |
+
+**核實紀錄為什麼拆成兩張表**：`review_verifications` 每則評論一列，存目前狀態與各關鍵時間，列表頁直接讀取；`verification_events` 只新增不修改，保留每一次點開、核實、分派的完整軌跡，供稽核與爭議查詢。檢視表 `v_review_verification_detail` 把兩者與產品型號、客訴者、管理員姓名合併，即「評論核實細節」。
 
 ## 執行結果
 
@@ -200,13 +217,17 @@ Q10 優先扶持名單（準確度 ≥ 50%、參訪低於平均 10.0 次）：�
 │   ├── 05_demo_queries.sql   7 段示範查詢
 │   ├── 06_users.sql          會員帳號與登入紀錄（bcrypt）
 │   ├── 07_company_views.sql  企業參訪紀錄、TOP5 排行、優先扶持名單
-│   ├── all_in_one.sql        以上 7 個檔案合併，給 MySQL Workbench 一次執行
+│   ├── 08_platform.sql       帳號資料與權限、企業折扣、評論核實、站內信與面談、家電熱度、銷售獎金預測
+│   ├── all_in_one.sql        以上 8 個檔案合併，給 MySQL Workbench 一次執行
 │   └── run_all.sql           給命令列 source 使用
 ├── examples/auth_demo.py     註冊與登入示範（Python + bcrypt）
 ├── docs/
 │   ├── INSTALL_WINDOWS.md    Windows 安裝與執行步驟
 │   ├── er_diagram.png        評鑑核心 ER 圖
+│   ├── er_full.png           全部資料表 ER 圖
+│   └── SALES_CONTEST.md      銷售獎金預測活動規則
 │   └── sample_output.txt     全部腳本的實際執行輸出
+├── CHANGELOG.md              版本紀錄
 ├── demo.html                 線上 Demo，五種帳號類型（資料取自 MySQL 實際執行結果）
 ├── index.html                系統藍圖（GitHub Pages 首頁）
 └── portfolio.html            作品說明頁
