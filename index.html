@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>產品評鑑系統藍圖</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Outfit:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: 一份給新手看的設計藍圖，清楚、有條理
+   IDEA 像評等機構發布的「評等報告」：結論、評等符號、方法論、風險揭露
+   PICTURE 一張完整的系統架構圖：三個來源一路流到三個出口，底部是治理層
+   COLOUR 天藍色帶 #4fb3e8、深墨 #10223a、橘色 #ff7a1a 標出關鍵防線；夜間 #0b1726
+   TYPE Noto Sans TC（中文）＋ Outfit（數字與評等符號）
+   LAYOUT 天藍色帶放標題與結論，下面整幅架構圖；手機時依序堆疊，架構圖可左右滑動 */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1726);--ink:light-dark(#10223a,#e8eef6);--sky:light-dark(#4fb3e8,#163a5c);--skyink:light-dark(#0b1d33,#eaf4fc);--panel:light-dark(#eef6fc,#12263d);--line:light-dark(#c9d8e6,#2a4260);--org:#ff7a1a;--orgsoft:light-dark(#fff1e6,#3a2312);--mute:light-dark(#4b5d72,#a9b8ca)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.75 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{background:var(--sky);color:var(--skyink)}
+h1{font-size:clamp(32px,4.6vw,50px);line-height:1.15;letter-spacing:-.01em;margin:0 0 14px;font-weight:900;text-wrap:balance}
+h2{font-size:clamp(24px,2.6vw,30px);line-height:1.3;margin:0 0 14px;font-weight:900;text-wrap:balance}
+h3{font-size:18px;margin:22px 0 6px}
+p{margin:0 0 12px;max-width:44em}
+.lede{font-size:18px;max-width:46em}
+.keys{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:14px;margin-top:22px}
+.key{background:color-mix(in srgb,var(--bg) 86%,transparent);color:var(--ink);border-radius:10px;padding:14px 16px}
+.key b{display:block;font-size:17px}
+.key span{font-size:15px;color:var(--mute)}
+nav.scroll{display:flex;gap:6px;overflow-x:auto;padding:10px max(5vw,16px);border-bottom:1px solid var(--line);background:var(--bg);white-space:nowrap}
+nav.scroll a{flex:none;color:var(--ink);text-decoration:none;padding:10px 12px;border-radius:8px;font-size:15px}
+nav.scroll a:hover,nav.scroll a:focus-visible{background:var(--panel);outline:2px solid var(--sky)}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:5}}
+.diagram{overflow-x:auto;margin:6px 0 0}
+.diagram svg{display:block;width:100%;min-width:980px;height:auto}
+.diagram svg text{paint-order:stroke;stroke:var(--bg);stroke-width:3px}
+.diagram svg .in{stroke:none}
+figcaption{font-size:15px;color:var(--mute);margin-top:10px;max-width:60em}
+.hint{font-size:13px;color:var(--mute)}
+@media(min-width:1000px){.hint{display:none}}
+section{border-top:1px solid var(--line)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--panel);border-radius:10px;padding:18px 20px}
+.card.hot{background:var(--orgsoft)}
+.card h3{margin-top:0}
+.card ul{margin:0;padding-left:1.2em}
+table{border-collapse:collapse;width:100%;font-size:15.5px;margin:8px 0 6px}
+th{text-align:left;font-weight:700;border-bottom:2px solid var(--ink);padding:8px 10px;vertical-align:bottom}
+td{border-bottom:1px solid var(--line);padding:9px 10px;vertical-align:top}
+td:first-child{font-weight:700;white-space:nowrap}
+.num{text-align:right;font-family:Outfit,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.scroll{overflow-x:auto}
+.formula{font-family:Outfit,"Noto Sans TC",sans-serif;font-size:clamp(17px,2vw,21px);background:var(--panel);border-left:4px solid var(--org);padding:14px 18px;border-radius:0 10px 10px 0;margin:10px 0 14px}
+.bars{display:grid;gap:8px;margin:8px 0 12px}
+.bar{display:grid;grid-template-columns:8em minmax(0,1fr) 3.2em;gap:10px;align-items:center;font-size:15px}
+.bar i{display:block;height:14px;background:var(--sky);border-radius:3px}
+.bar .num{font-size:15px}
+.scale{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 12px}
+.scale span{font-family:Outfit,sans-serif;font-weight:700;padding:6px 10px;border-radius:6px;background:var(--panel);font-size:15px}
+.scale span.hi{background:var(--sky);color:var(--skyink)}
+.scale span.lo{background:var(--orgsoft)}
+.rule{font-size:20px;font-weight:900;margin:6px 0 12px}
+.rule em{font-style:normal;color:var(--org)}
+.phases{display:grid;grid-template-columns:repeat(auto-fit,minmax(14em,1fr));gap:14px}
+.phases .card b{font-family:Outfit,sans-serif;font-size:15px;color:var(--mute);display:block}
+pre{background:var(--panel);padding:14px;border-radius:8px;font-size:13.5px;line-height:1.5;overflow-x:auto}
+button{font:inherit;font-size:15px;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button:focus-visible{outline:2px solid var(--org)}
+details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700}
+dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 18px;margin:0}
+dt{font-weight:700}
+dd{margin:0}
+@media(max-width:600px){table{font-size:14px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:block;border:0;padding:3px 0;white-space:normal}.stack td::before{content:attr(data-l)"：";font-weight:700;color:var(--mute)}.stack td:first-child::before{content:none}dl{grid-template-columns:minmax(0,1fr)}dd{margin-bottom:8px}}
+@media(prefers-reduced-motion:no-preference){.flow{stroke-dasharray:6 6;animation:run 1.6s linear infinite}@keyframes run{to{stroke-dashoffset:-24}}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<div style="background:#10223a;color:#fff;padding:10px 16px;font-size:15px;text-align:center">MySQL 資料庫實作：8 張資料表、檢視表、預存程序、bcrypt 會員帳號。<a href="demo.html" style="color:#ffb27a;font-weight:700">開啟資料庫 Demo</a> · <a class="repo-link" href="#" style="color:#ffb27a">GitHub 原始碼</a> · <a href="portfolio.html" style="color:#ffb27a">作品說明</a></div>
+<script>(function(){var h=location.hostname,m=h.match(/^([^.]+)\.github\.io$/);if(!m)return;var r=location.pathname.split('/').filter(Boolean)[0];var u='https://github.com/'+m[1]+(r&&!/\.html$/.test(r)?'/'+r:'/'+m[1]+'.github.io');document.querySelectorAll('a.repo-link').forEach(function(a){a.href=u});})();</script>
+
+
+<header class="band top"><div class="wrap">
+<h1>第三方產品評鑑系統：把「理性粉絲的貢獻」變成可以買賣的可信資料</h1>
+<p class="lede">本系統比照標普、穆迪等金融評等機構的運作方式，對「產品」進行評等。核心資產是評論的<b>可信度</b>，而非評論數量。設計原則有三：資料須通過驗證才能入庫；評論者依貢獻而非流量取得報酬；企業付費僅取得資料使用權，不得影響分數。</p>
+<div class="keys">
+<div class="key"><b>收錢的對象</b><span>企業（看報告、看競品、接 API）與付費會員（看深度報告）。</span></div>
+<div class="key"><b>付錢的對象</b><span>評論者，依「貢獻分」分配收入池，不看瀏覽量，不活躍也照領。</span></div>
+<div class="key"><b>最重要的防線</b><span>賣資料的團隊和打分數的團隊分開，企業付不付費都不影響分數。</span></div>
+</div>
+</div></header>
+
+<nav class="scroll" aria-label="章節">
+<a href="#arch">架構圖</a><a href="#org">部門分工</a><a href="#intake">三種接口</a><a href="#db">資料庫</a><a href="#rating">評等方法</a><a href="#reward">貢獻與點數</a><a href="#tiers">會員分級</a><a href="#biz">企業方案</a><a href="#risk">風險與法規</a><a href="#plan">建置順序</a><a href="#words">名詞</a>
+</nav>
+
+<section class="band" id="arch" style="border-top:0"><div class="wrap">
+<h2>資料從三個來源進來，先過驗證才入庫，再分流到評等與獎勵</h2>
+<p class="hint">架構圖可左右滑動。</p>
+<figure style="margin:0">
+<div class="diagram">
+<svg viewBox="0 0 1200 620" role="img" aria-label="系統架構圖：網站評價、企業保固匯入、社群授權資料三個來源，經過匯入閘道與驗證層進入核心資料庫，再由評鑑引擎產出公開評等、會員與企業內容，由貢獻評分產生點數回饋給評論者，底部由治理層監督。">
+<defs>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker>
+<marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#ff7a1a"/></marker>
+</defs>
+<g fill="none" stroke="currentColor" stroke-width="1.6">
+<!-- 來源 -->
+<rect x="20" y="40" width="160" height="100" rx="8" fill="var(--panel)" stroke="var(--line)"/>
+<rect x="20" y="165" width="160" height="100" rx="8" fill="var(--panel)" stroke="var(--line)"/>
+<rect x="20" y="290" width="160" height="100" rx="8" fill="var(--panel)" stroke="var(--line)"/>
+<!-- 閘道 -->
+<rect x="230" y="40" width="140" height="350" rx="8" fill="var(--panel)" stroke="var(--line)"/>
+<!-- 驗證 -->
+<rect x="440" y="40" width="150" height="350" rx="8" fill="var(--orgsoft)" stroke="#ff7a1a" stroke-width="2"/>
+<!-- 資料庫 -->
+<path d="M660 150 v130 a65 18 0 0 0 130 0 v-130" fill="var(--panel)" stroke="var(--line)"/>
+<ellipse cx="725" cy="150" rx="65" ry="18" fill="var(--sky)" stroke="var(--line)"/>
+<!-- 引擎 -->
+<rect x="860" y="40" width="140" height="200" rx="8" fill="var(--panel)" stroke="var(--line)"/>
+<rect x="860" y="270" width="140" height="180" rx="8" fill="var(--panel)" stroke="var(--line)"/>
+<!-- 出口 -->
+<rect x="1050" y="40" width="135" height="90" rx="8" fill="var(--sky)" stroke="var(--line)"/>
+<rect x="1050" y="150" width="135" height="90" rx="8" fill="var(--sky)" stroke="var(--line)"/>
+<rect x="1050" y="260" width="135" height="90" rx="8" fill="var(--sky)" stroke="var(--line)"/>
+<rect x="1050" y="370" width="135" height="80" rx="8" fill="var(--panel)" stroke="var(--line)"/>
+<!-- 治理 -->
+<rect x="20" y="510" width="1165" height="92" rx="8" fill="var(--orgsoft)" stroke="#ff7a1a" stroke-width="2"/>
+<!-- 箭頭 -->
+<line x1="180" y1="90" x2="228" y2="90" marker-end="url(#ah)"/>
+<line x1="180" y1="215" x2="228" y2="215" marker-end="url(#ah)"/>
+<line x1="180" y1="340" x2="228" y2="340" marker-end="url(#ah)" stroke-dasharray="4 4"/>
+<line x1="370" y1="215" x2="438" y2="215" marker-end="url(#ah)" class="flow"/>
+<line x1="590" y1="215" x2="658" y2="215" marker-end="url(#ah)" class="flow"/>
+<polyline points="790,190 825,190 825,140 858,140" marker-end="url(#ah)"/>
+<polyline points="790,250 825,250 825,360 858,360" marker-end="url(#ah)"/>
+<line x1="1000" y1="100" x2="1048" y2="85" marker-end="url(#ah)"/>
+<line x1="1000" y1="160" x2="1048" y2="195" marker-end="url(#ah)"/>
+<line x1="1000" y1="210" x2="1048" y2="300" marker-end="url(#ah)"/>
+<line x1="1000" y1="410" x2="1048" y2="410" marker-end="url(#ah)"/>
+<line x1="930" y1="240" x2="930" y2="268" marker-end="url(#ah)" stroke-dasharray="3 3"/>
+<line x1="515" y1="390" x2="515" y2="425" stroke="#ff7a1a"/>
+<polyline points="1117,450 1117,478 100,478 100,394" stroke="#ff7a1a" stroke-width="2" marker-end="url(#ao)"/>
+<line x1="725" y1="508" x2="725" y2="300" stroke="#ff7a1a" stroke-dasharray="2 5"/>
+</g>
+<g fill="currentColor" font-size="12.5">
+<text x="100" y="72" text-anchor="middle" font-size="15" font-weight="700">A 網站帳號評價</text>
+<text x="100" y="96" text-anchor="middle">本站會員直接撰寫</text>
+<text x="100" y="118" text-anchor="middle">可附購買證明</text>
+<text x="100" y="197" text-anchor="middle" font-size="15" font-weight="700">B 企業保固匯入</text>
+<text x="100" y="221" text-anchor="middle">企業依合約上傳</text>
+<text x="100" y="243" text-anchor="middle">保固、維修、退貨</text>
+<text x="100" y="322" text-anchor="middle" font-size="15" font-weight="700">C 社群平台資料</text>
+<text x="100" y="346" text-anchor="middle">官方 API 或授權商</text>
+<text x="100" y="368" text-anchor="middle">不做未授權抓取</text>
+<text x="204" y="82" text-anchor="middle" font-size="11.5">評論</text>
+<text x="204" y="207" text-anchor="middle" font-size="11.5">紀錄</text>
+<text x="204" y="332" text-anchor="middle" font-size="11.5">輔助</text>
+<text x="300" y="72" text-anchor="middle" font-size="15" font-weight="700">匯入閘道</text>
+<text x="300" y="120" text-anchor="middle">API 接口</text>
+<text x="300" y="150" text-anchor="middle">檔案批次匯入</text>
+<text x="300" y="250" text-anchor="middle">統一欄位格式</text>
+<text x="300" y="280" text-anchor="middle">去除重複</text>
+<text x="300" y="310" text-anchor="middle">去識別化</text>
+<text x="404" y="205" text-anchor="middle" font-size="11.5">標準格式</text>
+<text x="515" y="72" text-anchor="middle" font-size="15" font-weight="700">驗證與品質</text>
+<text x="515" y="120" text-anchor="middle">身分驗證</text>
+<text x="515" y="150" text-anchor="middle">購買驗證</text>
+<text x="515" y="250" text-anchor="middle">灌水偵測</text>
+<text x="515" y="280" text-anchor="middle">利益揭露</text>
+<text x="515" y="310" text-anchor="middle">延遲生效 14 天</text>
+<text x="515" y="442" text-anchor="middle" font-size="12" fill="#ff7a1a" class="in">不合格：退回或隔離</text>
+<text x="624" y="205" text-anchor="middle" font-size="11.5">通過才入庫</text>
+<text x="725" y="154" text-anchor="middle" font-size="14" font-weight="700" class="in" fill="var(--skyink)">核心資料庫</text>
+<text x="725" y="198" text-anchor="middle">產品、評論、證據</text>
+<text x="725" y="222" text-anchor="middle">評論者、點數帳本</text>
+<text x="725" y="246" text-anchor="middle">版本與稽核紀錄</text>
+<text x="930" y="72" text-anchor="middle" font-size="15" font-weight="700">評鑑引擎</text>
+<text x="930" y="104" text-anchor="middle">多面向分數</text>
+<text x="930" y="132" text-anchor="middle">評等 P-AAA 到 P-C</text>
+<text x="930" y="160" text-anchor="middle">展望與觀察名單</text>
+<text x="930" y="188" text-anchor="middle">評審委員覆核</text>
+<text x="940" y="259" font-size="11.5">被採用就加分</text>
+<text x="930" y="300" text-anchor="middle" font-size="15" font-weight="700">貢獻評分</text>
+<text x="930" y="330" text-anchor="middle">證據與同儕審查</text>
+<text x="930" y="356" text-anchor="middle">事後被證實</text>
+<text x="930" y="382" text-anchor="middle">早期發現</text>
+<text x="930" y="408" text-anchor="middle">被報告引用</text>
+<text x="1117" y="80" text-anchor="middle" font-size="14.5" font-weight="700" class="in" fill="var(--skyink)">公開評等</text>
+<text x="1117" y="104" text-anchor="middle" class="in" fill="var(--skyink)">免費給所有人</text>
+<text x="1117" y="190" text-anchor="middle" font-size="14.5" font-weight="700" class="in" fill="var(--skyink)">會員入口</text>
+<text x="1117" y="214" text-anchor="middle" class="in" fill="var(--skyink)">依等級解鎖</text>
+<text x="1117" y="300" text-anchor="middle" font-size="14.5" font-weight="700" class="in" fill="var(--skyink)">企業入口</text>
+<text x="1117" y="324" text-anchor="middle" class="in" fill="var(--skyink)">儀表板、API</text>
+<text x="1117" y="404" text-anchor="middle" font-size="14.5" font-weight="700">點數帳本</text>
+<text x="1117" y="428" text-anchor="middle">收入池按季分配</text>
+<text x="600" y="470" text-anchor="middle" font-size="13" font-weight="700" fill="#ff7a1a">每季把點數發給評論者（不活躍帳戶照領，只看貢獻）</text>
+<text x="40" y="540" font-size="15" font-weight="700">治理層（董事會＋法務）：監督整條流程</text>
+<text x="40" y="572">方法論公開</text>
+<text x="200" y="572">銷售與評鑑防火牆</text>
+<text x="400" y="572">企業可申訴、不能買分</text>
+<text x="620" y="572">稽核紀錄不可竄改</text>
+<text x="820" y="572">付費合作一律標示</text>
+<text x="1010" y="572">個資與平台條款合規</text>
+</g>
+</svg>
+</div>
+<figcaption>橘色是整套系統的兩道防線：中間的「驗證與品質」擋掉假評論，底部的「治理層」擋掉利益衝突。只有通過驗證的資料才能進資料庫，也只有資料庫裡的資料能影響評等與點數。社群來源用虛線，因為它只當輔助訊號，權重最低。</figcaption>
+</figure>
+</div></section>
+
+<section class="band" id="org"><div class="wrap">
+<h2>部門分工：運營負責資料與人，未來工程負責規則與演算法</h2>
+<p>資訊管理職能分布於各部門。本專案中，運營與未來工程須持續交互確認：運營發現的新型灌水手法回報未來工程修訂規則；評分方法修訂後，由運營負責向評論者與企業說明。</p>
+<div class="scroll"><table class="stack">
+<thead><tr><th>部門</th><th>在這個專案負責什麼</th><th>需要的資訊權限</th></tr></thead>
+<tbody>
+<tr><td>董事會</td><td>決定收費模式、批准評等方法論、處理重大利益衝突</td><td>只看彙總報表，不碰單筆評論</td></tr>
+<tr><td>運營</td><td>評論者社群經營、企業客戶業務、會員客服、匯入接口的日常維運</td><td>看得到評論與客戶，看不到評分演算法的細部參數</td></tr>
+<tr><td>未來工程</td><td>評等方法論、貢獻評分公式、灌水偵測模型、資料庫設計</td><td>看得到去識別化資料，不接觸客戶合約金額</td></tr>
+<tr><td>維修工程</td><td>伺服器、備份、資安、接口穩定度</td><td>系統層權限，所有操作留紀錄</td></tr>
+<tr><td>行政</td><td>法務合規、點數金流與稅務、合約、個資申請</td><td>看得到收款與付款，看不到評分過程</td></tr>
+</tbody></table></div>
+<p style="margin-top:12px">表裡「看不到」那一欄就是防火牆的實際做法：賣資料的人（運營業務）碰不到打分的參數，打分的人（未來工程）不知道哪家企業付了多少錢。</p>
+</div></section>
+
+<section class="band" id="intake"><div class="wrap">
+<h2>三種接口可信度不同，所以權重也不同</h2>
+<p>三種來源的性質不同：A 為實際使用者的意見，B 為廠商的客觀維修紀錄，C 為公開網路討論。三者皆納入，但依可信度給予不同權重。</p>
+<div class="scroll"><table class="stack">
+<thead><tr><th>接口</th><th>收什麼資料</th><th>怎麼接進來</th><th>權重</th><th>要注意</th></tr></thead>
+<tbody>
+<tr><td>A 網站帳號評價</td><td>文字評論、各面向打分、照片、使用時長、購買證明（發票或訂單截圖）</td><td>網站與 APP 表單，直接寫入</td><td>高（有購買證明）<br>中（沒有）</td><td>同一人多帳號、刷評論；用手機號碼驗證與帳號關聯分析處理</td></tr>
+<tr><td>B 企業保固匯入</td><td>保固登記、維修原因、退貨率、故障發生時間。這是客觀事件，不是意見</td><td>企業每月上傳檔案，或用 API 自動推送</td><td>高（客觀故障率）</td><td>企業可能只給好看的資料：合約要求全量提供並允許抽查；顧客個資須先去識別化</td></tr>
+<tr><td>C 社群平台</td><td>公開貼文的聲量、正負面情緒、常被提到的問題</td><td>只用平台官方 API 或付費授權的資料供應商</td><td>低（只當早期警訊）</td><td>未授權抓取可能違反平台條款與個資法；不存可辨識個人的原始內容</td></tr>
+</tbody></table></div>
+<p style="margin-top:12px">接口 B 是本系統的主要差異化來源：一般評論網站僅有意見資料，本系統可用維修紀錄驗證意見。例：評論者於購買第 2 個月指出電池膨脹問題，第 8 個月保固資料出現大量電池維修，該評論即列為「事後被證實」並獲得加分。</p>
+</div></section>
+
+<section class="band" id="db"><div class="wrap">
+<h2>資料庫：記錄評論的作者、時間與證據</h2>
+<p>第一版共 12 張資料表。設計原則為<b>只新增、不覆蓋</b>：評等變更時另存新版本，舊版本完整保留，作為日後爭議的佐證。</p>
+<div class="scroll"><table class="stack">
+<thead><tr><th>資料表</th><th>存什麼</th><th>重要欄位舉例</th></tr></thead>
+<tbody>
+<tr><td>企業</td><td>被評鑑的品牌與付費客戶</td><td>企業編號、名稱、是否為付費客戶（只有行政看得到）</td></tr>
+<tr><td>產品</td><td>每一款產品與型號</td><td>產品編號、品類、上市日期、所屬企業</td></tr>
+<tr><td>使用者</td><td>會員與評論者</td><td>會員編號、驗證狀態、信譽等級、付款帳戶（加密）</td></tr>
+<tr><td>評論</td><td>每一則評論內容</td><td>評論編號、產品、作者、各面向分數、發布時間、來源（A/B/C）</td></tr>
+<tr><td>證據</td><td>購買證明、照片、使用時長</td><td>證據類型、檔案位置、審核結果</td></tr>
+<tr><td>匯入批次</td><td>每一次從 B、C 匯入的紀錄</td><td>來源、時間、筆數、退回筆數、原因</td></tr>
+<tr><td>保固事件</td><td>B 來源的維修與退貨</td><td>產品、事件類型、購買後第幾天發生（不存顧客姓名）</td></tr>
+<tr><td>評等結果</td><td>每次發布的評等</td><td>產品、評等、展望、方法論版本、發布日期</td></tr>
+<tr><td>貢獻事件</td><td>每一筆加分扣分的原因</td><td>評論者、事件類型（被證實、被引用…）、分數、日期</td></tr>
+<tr><td>點數帳本</td><td>點數的發放與提領</td><td>評論者、季度、點數、狀態（待發、已付）</td></tr>
+<tr><td>利益揭露</td><td>評論者與企業的關係</td><td>是否收過贈品、是否為員工、是否有業配</td></tr>
+<tr><td>申訴與稽核</td><td>企業申訴、人工修改、權限操作</td><td>誰、何時、改了什麼、為什麼</td></tr>
+</tbody></table></div>
+</div></section>
+
+<section class="band" id="rating"><div class="wrap">
+<h2>評等方法：評等符號、展望與公開方法論</h2>
+<div class="two">
+<div>
+<p>評等形式比照金融評等機構，以符號表示等級並公開方法論。符號前加 P（Product）以與金融評等區隔：</p>
+<div class="scale" aria-label="評等等級">
+<span class="hi">P-AAA</span><span class="hi">P-AA</span><span class="hi">P-A</span><span>P-BBB</span><span>P-BB</span><span class="lo">P-B</span><span class="lo">P-C</span>
+</div>
+<p><b>展望</b>：正向、穩定、負向，告訴大家評等接下來可能往哪走。<br><b>觀察名單</b>：保固資料突然惡化或出現大量同類問題時先放上去，提醒市場，不急著降評。</p>
+</div>
+<div>
+<h3 style="margin-top:0">分數怎麼組成（示意權重）</h3>
+<div class="bars" id="aspects"></div>
+<p class="hint" style="display:block">權重依品類調整，例如家電重耐用，手機重售後。所有權重公開在方法論文件。</p>
+</div>
+</div>
+<p>評等由公式先算出建議值，再由評審委員（內部分析師加上高信譽評論者）覆核才發布。每次發布都記錄用了哪一版方法論。</p>
+</div></section>
+
+<section class="band" id="reward"><div class="wrap">
+<h2>評論者報酬依貢獻分計算，比照學術評鑑的引用與驗證，不計人氣</h2>
+<p>流量不等同於貢獻。貢獻分不計瀏覽數與按讚數，只計評論對評等與市場判斷的實際助益。</p>
+<div class="two">
+<div>
+<h3 style="margin-top:0">貢獻分的五個來源（示意權重）</h3>
+<div class="bars" id="contrib"></div>
+<div class="card hot"><h3>扣分與歸零</h3><ul>
+<li>被證實造假或收錢未揭露：該則歸零，帳號信譽降級</li>
+<li>多帳號互相灌分：全部關聯帳號凍結點數</li>
+<li>被同儕審查認定「無依據」：該則不計分</li>
+</ul></div>
+</div>
+<div>
+<h3 style="margin-top:0">點數怎麼算</h3>
+<div class="formula">個人季度獎金 ＝ 收入池 × 個人貢獻分 ÷ 全體貢獻分</div>
+<p>收入池是企業與會員收入的固定比例（示意：20%）。試算：本季收入池 NT$500,000，全體貢獻分 25,000，某評論者 120 分，可得 <b>NT$2,400</b>。</p>
+<h3>不活躍帳戶持續計酬</h3>
+<p>評論只要仍被評等引用即持續計分，與帳戶活躍度無關。為保留新貢獻的空間，舊貢獻分每年按 80% 保留，逐年遞減。</p>
+<h3>前期粉絲加成</h3>
+<p>產品上市 90 天內發表、且事後被證實的評論，「早期發現」分加倍計算。</p>
+</div>
+</div>
+<h3>理性粉絲與熱情粉絲分軌計酬</h3>
+<div class="two">
+<div class="card"><h3>理性粉絲 → 貢獻點數</h3><p style="margin:0">發掘細節與問題並提出證據。其評論<b>計入評等</b>，依上述公式取得貢獻點數。</p></div>
+<div class="card"><h3>熱情粉絲 → 推廣點數</h3><p style="margin:0">分享推薦、帶動銷售，屬行銷價值，可由<b>品牌方</b>出資獎勵；內容一律標示「推薦／合作」，<b>不計入評等</b>。</p></div>
+</div>
+<p style="margin-top:12px">分軌後兩類粉絲皆有回饋，產品低谷期的「救市」效果亦得以保留：理性粉絲指出改善方向，熱情粉絲維持銷量，評等則不受熱度影響。</p>
+</div></section>
+
+<section class="band" id="tiers"><div class="wrap">
+<h2>會員分級：付費取得資訊，信譽取得影響力</h2>
+<p class="rule">原則：<em>資訊可以購買，影響力不能購買。</em></p>
+<p>報告屬於商品，開放付費取得。評分權重與評審資格僅能由信譽累積，以避免資金左右評等。「依評鑑風格提供相應資訊」以<b>個人化視角</b>實作：會員可調整各面向權重（如提高耐用度權重）檢視排名，僅影響個人檢視結果，不影響官方評等。</p>
+<div class="scroll"><table class="stack">
+<thead><tr><th>身分</th><th>怎麼取得</th><th>看得到</th><th>評分份量</th></tr></thead>
+<tbody>
+<tr><td>訪客</td><td>免費</td><td>公開評等、一段摘要</td><td>無</td></tr>
+<tr><td>一般會員</td><td>註冊並驗證手機</td><td>評論全文、各面向分數</td><td>1 倍（沒有購買證明 0.5 倍）</td></tr>
+<tr><td>付費會員</td><td>月費</td><td>深度報告、趨勢、個人化視角、提醒通知</td><td>與一般會員相同，不因付費增加</td></tr>
+<tr><td>信譽評論者 L1 到 L5</td><td>貢獻分累積，不能購買</td><td>原始證據、評審草稿、提前看保固趨勢</td><td>隨等級提高，最高 3 倍（設上限防壟斷）</td></tr>
+<tr><td>企業客戶</td><td>簽約</td><td>儀表板、API、競品比較、改善建議</td><td>0，不能評自己或競品</td></tr>
+</tbody></table></div>
+</div></section>
+
+<section class="band" id="biz"><div class="wrap">
+<h2>企業端：販售市場洞察，不販售分數</h2>
+<p>金融評等機構的主要爭議在於「發行人付費」模式，2008 年金融危機期間因評等失準受到批評。本系統採相反設計：<b>所有產品不論企業是否付費皆納入評等</b>，企業支付的是資料使用費。</p>
+<div class="scroll"><table class="stack">
+<thead><tr><th>客戶類型</th><th>買什麼</th><th>交付方式</th></tr></thead>
+<tbody>
+<tr><td>品牌方</td><td>自家與競品的評等、常見問題、改善建議、保固趨勢</td><td>儀表板＋季度報告</td></tr>
+<tr><td>通路與電商</td><td>選品參考、退貨風險預警</td><td>API 串接到他們的系統</td></tr>
+<tr><td>保險與延保業者</td><td>各型號故障率，用來訂延保價格</td><td>資料授權</td></tr>
+<tr><td>投資研究</td><td>品類與品牌的口碑趨勢</td><td>客製研究報告</td></tr>
+</tbody></table></div>
+<p style="margin-top:12px">企業權限：公開回應評論、提出申訴、提供更正證據。企業限制：不得付費修改分數、不得要求下架負評、不得取得評論者身分（評論者自行公開者除外）。</p>
+</div></section>
+
+<section class="band" id="risk"><div class="wrap">
+<h2>風險與對策：法規事項上線前須經律師確認</h2>
+<div class="scroll"><table class="stack">
+<thead><tr><th>風險</th><th>會發生什麼</th><th>對策</th></tr></thead>
+<tbody>
+<tr><td>灌水與刷評論</td><td>有了錢，就有人開大量帳號、互相按有幫助、代寫評論</td><td>購買驗證、手機與裝置關聯分析、評論 14 天後才生效、點數延後一季發放、異常帳號群一起凍結</td></tr>
+<tr><td>利益衝突</td><td>大客戶施壓、業務想討好客戶、評論者收廠商好處</td><td>銷售與評鑑組織分開、方法論公開、收入不與分數掛鉤、評論者必須揭露關係、定期外部稽核</td></tr>
+<tr><td>平台抓取合規</td><td>違反社群平台使用條款被告或被封鎖，涉及個資</td><td>只用官方 API 或授權資料商、只存統計結果不存可辨識個人的內容、遵守個人資料保護法（歐洲用戶另需符合 GDPR）</td></tr>
+<tr><td>付費評論法規</td><td>給評論者錢，可能被認定為「付費推薦」需要標示</td><td>獎勵與評論好壞無關且規則公開；推廣點數內容一律標示。台灣參考公平交易法第 21 條與公平會的薦證廣告處理原則；美國 FTC 自 2024 年起禁止假評論與以好評換報酬</td></tr>
+<tr><td>點數變現與稅務</td><td>點數換現金可能涉及電子支付規範，評論者收入要報稅</td><td>透過合規金流業者付款、提領前做身分驗證、依法開立所得憑單</td></tr>
+<tr><td>被企業告誹謗</td><td>負面評等讓企業損失，企業提告</td><td>每個評等都能追溯到證據與方法論版本、有正式申訴流程、評等用語寫成「意見」而非「事實」</td></tr>
+<tr><td>冷啟動</td><td>一開始沒評論就沒企業買，沒收入就付不出點數</td><td>先挑一個品類做深，前期用固定獎金吸引評論者，先拿到一兩家願意提供保固資料的企業</td></tr>
+</tbody></table></div>
+<p class="hint" style="display:block">法規條目是方向性提醒，不是法律意見；各國規定會變動，實際上線前請律師確認。</p>
+</div></section>
+
+<section class="band" id="plan"><div class="wrap">
+<h2>建置順序：先以單一品類驗證「評論可由保固資料證實」</h2>
+<div class="phases">
+<div class="card"><b>階段 1，約 3 到 6 個月</b><h3>最小可行版本</h3><p style="margin:0">只做接口 A＋購買驗證＋一個品類（例如掃地機器人）。點數先記帳不發錢。</p></div>
+<div class="card"><b>階段 2</b><h3>接上企業資料</h3><p style="margin:0">簽下 1 到 2 家企業提供保固資料（接口 B），開始做「事後被證實」加分，推出企業儀表板。</p></div>
+<div class="card"><b>階段 3</b><h3>點數變現</h3><p style="margin:0">有穩定收入後開收入池，第一次發放點數。同時上線信譽等級與評審委員制度。</p></div>
+<div class="card"><b>階段 4</b><h3>發布正式評等</h3><p style="margin:0">接上授權社群資料（接口 C），公開發布 P-AAA 評等與方法論，擴展到更多品類。</p></div>
+</div>
+</div></section>
+
+<section class="band" id="words"><div class="wrap">
+<h2>名詞說明</h2>
+<dl>
+<dt>API</dt><dd>系統之間約定的資料交換介面，一方依格式送出請求，另一方依格式回應資料。</dd>
+<dt>匯入閘道</dt><dd>外部資料的單一入口，負責格式檢查與去除重複。</dd>
+<dt>去識別化</dt><dd>把姓名、電話等能認出個人的資訊拿掉或換成代號，只留分析需要的部分。</dd>
+<dt>稽核紀錄</dt><dd>記錄誰在什麼時候改了什麼，只能新增不能刪除，出問題時用來查證。</dd>
+<dt>防火牆（組織）</dt><dd>讓業務和評鑑兩群人在權限與資訊上互相隔開，避免一方影響另一方。</dd>
+<dt>方法論</dt><dd>公開說明評分計算方式的文件，供外界檢驗公正性。</dd>
+<dt>冷啟動</dt><dd>平台初期因使用者不足而缺乏價值、又因缺乏價值而難以吸引使用者的循環。</dd>
+</dl>
+<details style="margin-top:18px">
+<summary>架構圖的 Mermaid 原始碼（可貼到 mermaid.live 或 Notion 編輯）</summary>
+<p><button type="button" id="copy">複製原始碼</button> <span id="copied" class="hint" style="display:inline" aria-live="polite"></span></p>
+<pre id="mm">flowchart LR
+  A[A 網站帳號評價] --> G[匯入閘道]
+  B[B 企業保固匯入] --> G
+  C[C 社群平台 授權資料] -.輔助.-> G
+  G -->|標準格式| V{驗證與品質}
+  V -->|通過| DB[(核心資料庫)]
+  V -->|不合格| X[退回或隔離]
+  DB --> R[評鑑引擎]
+  DB --> S[貢獻評分]
+  R -.被採用加分.-> S
+  R --> P[公開評等]
+  R --> M[會員入口]
+  R --> E[企業入口]
+  S --> L[點數帳本]
+  L -->|每季發放| A
+  Gov[治理層 防火牆 申訴 稽核] -.監督.-> V
+  Gov -.監督.-> R</pre>
+</details>
+</div></section>
+
+<script>
+{
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const bars=(id,rows)=>{const el=document.getElementById(id);const max=Math.max(...rows.map(r=>r[1]));el.innerHTML=rows.map(r=>`<div class="bar"><span>${esc(r[0])}</span><i style="width:${(r[1]/max*100).toFixed(1)}%"></i><span class="num">${r[1]}%</span></div>`).join('')};
+bars('aspects',[['耐用度',30],['使用體驗',25],['售後服務',20],['性價比',15],['安全與合規',10]]);
+bars('contrib',[['事後被證實',30],['同儕審查',25],['證據完整',20],['早期發現',15],['被報告引用',10]]);
+const btn=document.getElementById('copy');
+btn.addEventListener('click',async()=>{const t=document.getElementById('mm').textContent;const out=document.getElementById('copied');try{await navigator.clipboard.writeText(t);out.textContent='已複製'}catch(e){out.textContent='無法自動複製，請手動選取'}});
+}
+</script>
+</body>
+</html>

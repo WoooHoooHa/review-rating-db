@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>評鑑系統作品集</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Outfit:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work：一份面試時攤開給主管看的作品集，誠實、有條理
+   IDEA 像一份公司成立計畫書：市場、章程、權責表、溝通流程，最後附上給面試官的導讀
+   PICTURE 跨部門泳道圖：一個問題如何在五個部門之間流轉並被解決
+   COLOUR 天藍 #4fb3e8 色帶、深墨 #10223a、橘 #ff7a1a 標重點；夜間 #0b1726（與藍圖一致）
+   TYPE Noto Sans TC ＋ Outfit
+   LAYOUT 色帶放標題與職缺切換器，下面整幅泳道圖，其後各章節；手機時堆疊 */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1726);--ink:light-dark(#10223a,#e8eef6);--sky:light-dark(#4fb3e8,#163a5c);--skyink:light-dark(#0b1d33,#eaf4fc);--panel:light-dark(#eef6fc,#12263d);--line:light-dark(#c9d8e6,#2a4260);--org:#ff7a1a;--orgsoft:light-dark(#fff1e6,#3a2312);--mute:light-dark(#4b5d72,#a9b8ca)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.75 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{background:var(--sky);color:var(--skyink)}
+h1{font-size:clamp(32px,4.4vw,48px);line-height:1.15;margin:0 0 14px;font-weight:900;text-wrap:balance}
+h2{font-size:clamp(24px,2.6vw,30px);line-height:1.3;margin:0 0 14px;font-weight:900;text-wrap:balance}
+h3{font-size:18px;margin:20px 0 6px}
+p{margin:0 0 12px;max-width:46em}
+.lede{font-size:18px}
+a{color:inherit}
+nav.scroll{display:flex;gap:6px;overflow-x:auto;padding:10px max(5vw,16px);border-bottom:1px solid var(--line);background:var(--bg);white-space:nowrap}
+nav.scroll a{flex:none;text-decoration:none;padding:10px 12px;border-radius:8px;font-size:15px}
+nav.scroll a:hover,nav.scroll a:focus-visible{background:var(--panel);outline:2px solid var(--sky)}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:5}}
+section{border-top:1px solid var(--line)}
+.roles{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 0}
+.roles button{font:inherit;font-size:15.5px;min-height:44px;padding:0 16px;border-radius:999px;border:2px solid var(--skyink);background:transparent;color:var(--skyink);cursor:pointer}
+.roles button[aria-pressed=true]{background:var(--skyink);color:var(--sky)}
+.roles button:focus-visible{outline:3px solid var(--org);outline-offset:2px}
+.guide{background:var(--bg);color:var(--ink);border-radius:12px;padding:20px 22px;margin-top:16px;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:22px}
+@media(max-width:760px){.guide{grid-template-columns:minmax(0,1fr)}}
+.guide h3{margin-top:0}
+.guide ol,.guide ul{margin:0;padding-left:1.3em}
+.open{font-size:18px;font-weight:700;border-left:4px solid var(--org);padding-left:12px;margin:0 0 14px}
+.qa dt{font-weight:700;margin-top:8px}.qa dd{margin:0;color:var(--mute)}
+.lane{overflow-x:auto}
+.lane svg{display:block;width:100%;min-width:900px;height:auto}
+.lane svg text{paint-order:stroke;stroke:var(--bg);stroke-width:3px}
+.lane svg text.in{stroke:none}
+figcaption{font-size:15px;color:var(--mute);margin-top:10px;max-width:60em}
+.hint{font-size:13px;color:var(--mute)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+@media(max-width:760px){.two,.three{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--panel);border-radius:10px;padding:18px 20px}
+.card.hot{background:var(--orgsoft)}
+.card h3{margin-top:0}
+.card ul{margin:0;padding-left:1.2em}
+table{border-collapse:collapse;width:100%;font-size:15.5px;margin:8px 0 6px}
+th{text-align:left;font-weight:700;border-bottom:2px solid var(--ink);padding:8px 10px;vertical-align:bottom}
+td{border-bottom:1px solid var(--line);padding:9px 10px;vertical-align:top}
+td:first-child{font-weight:700}
+.raci td:not(:first-child),.raci th:not(:first-child){text-align:center;font-family:Outfit,sans-serif;font-weight:700;white-space:nowrap}
+.raci td.R{color:var(--org)}
+.scroll{overflow-x:auto}
+.law{counter-reset:art;list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.law li{counter-increment:art;display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.law li::before{content:"第 " counter(art) " 條";font-weight:900;white-space:nowrap}
+.hl{outline:3px solid var(--org);outline-offset:6px;border-radius:6px}
+.tag{display:inline-block;font-size:13px;font-weight:700;background:var(--org);color:#1a0d02;border-radius:999px;padding:1px 10px;margin-left:8px;vertical-align:middle}
+.tag[hidden]{display:none}
+.script{background:var(--panel);border-radius:10px;padding:18px 20px;white-space:pre-line}
+button.copy{font:inherit;font-size:15px;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+@media(max-width:600px){table{font-size:14px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:block;border:0;padding:3px 0}.stack td::before{content:attr(data-l)"：";font-weight:700;color:var(--mute)}.stack td:first-child::before{content:none}.law li{grid-template-columns:minmax(0,1fr);gap:2px}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="band top"><div class="wrap">
+<h1>從一個市場觀察，到一間公司怎麼分工：第三方產品評鑑系統作品集</h1>
+<p class="lede">本頁說明市場分析、組織章程、部門權責劃分與跨部門溝通設計。完整系統設計見<a href="index.html">產品評鑑系統藍圖</a>；MySQL 資料庫實作（資料表、檢視表、預存程序、會員帳號）見 <a class="repo-link" href="#">GitHub 原始碼</a>。</p>
+<p style="margin:0;font-weight:700">依職缺檢視重點段落與常見提問：</p>
+<div class="roles" id="roles" role="group" aria-label="選擇職缺"></div>
+<div class="guide" id="guide" aria-live="polite"></div>
+</div></header>
+
+<nav class="scroll" aria-label="章節">
+<a href="#market">市場理解</a><a href="#charter">組織章程</a><a href="#raci">部門權責</a><a href="#comm">跨部門溝通</a><a href="#tools">工具運用</a><a href="#scope">能力範圍</a><a href="#tailor">依職缺調整</a><a href="#pitch">三分鐘講稿</a>
+</nav>
+
+<section class="band" id="comm" style="border-top:0"><div class="wrap">
+<h2 data-sec="comm">跨部門流程：新型刷評論手法的處理路徑<span class="tag" hidden>這段先講</span></h2>
+<figure style="margin:0">
+<div class="lane"><svg id="swim" viewBox="0 0 1100 400" role="img" aria-label="跨部門泳道圖：運營發現新刷評手法，未來工程分析並修改規則，法務檢查合規，董事會批准新版方法論，維修工程上線並留紀錄，最後運營對外公告。"></svg></div>
+<figcaption>每一步皆指定負責部門與交付物。橘框為兩個控制點：規則修訂前須以歷史資料回測，避免誤判真實評論者；方法論變更直接影響評等，須經董事會批准後方可上線。</figcaption>
+</figure>
+</div></section>
+
+<section class="band" id="market"><div class="wrap">
+<h2 data-sec="market">市場分析：評論數量過剩，可信評論稀缺<span class="tag" hidden>這段先講</span></h2>
+<div class="three">
+<div class="card"><h3>問題</h3><p style="margin:0">現行評論平台與推薦演算法多以流量計酬，聲量與實際助益不相符。假評論與未揭露業配降低消費者與企業的判斷依據。</p></div>
+<div class="card"><h3>參考模式</h3><p style="margin:0">金融評等機構（標普、穆迪、惠譽）以公開方法論與評等符號建立公信力；其「發行人付費」模式於 2008 年金融危機期間導致評等失準，為本方案主要借鏡。</p></div>
+<div class="card"><h3>切入點</h3><p style="margin:0">理性粉絲發現細節推動產品進步，熱情粉絲撐起銷量。把前者的貢獻變成可驗證、可獲酬的資料，再賣給需要看清市場的企業。</p></div>
+</div>
+<h3>與現行做法比較</h3>
+<div class="scroll"><table class="stack">
+<thead><tr><th>做法</th><th>誰付錢</th><th>評論者拿到什麼</th><th>可信度來源</th><th>弱點</th></tr></thead>
+<tbody>
+<tr><td>電商評論區</td><td>賣家付平台費</td><td>通常沒有，或是折價券</td><td>購買紀錄</td><td>以好評換折扣、只看單一通路</td></tr>
+<tr><td>網紅開箱</td><td>品牌付業配費</td><td>業配費、流量分潤</td><td>個人形象</td><td>利益衝突、看流量不看正確</td></tr>
+<tr><td>獨立評論網站</td><td>廣告或訂閱</td><td>多半沒有</td><td>編輯團隊</td><td>樣本少、缺乏長期使用資料</td></tr>
+<tr><td>本方案</td><td>企業與會員付資料費</td><td>依貢獻分配收入池</td><td>購買驗證＋保固資料事後驗證</td><td>冷啟動難、需要企業願意提供資料</td></tr>
+</tbody></table></div>
+<p style="margin-top:12px">本方案弱點之對策：冷啟動以單一品類切入；企業資料取得以「延保定價、退貨預警」等直接效益換取合作。</p>
+</div></section>
+
+<section class="band" id="charter"><div class="wrap">
+<h2 data-sec="charter">組織章程：以禁止事項確立公信力<span class="tag" hidden>這段先講</span></h2>
+<div class="two">
+<ol class="law">
+<li><span><b>獨立性。</b>任何產品不論其企業是否為付費客戶，均依同一方法論評鑑。</span></li>
+<li><span><b>防火牆。</b>銷售與評鑑分屬不同部門，銷售人員不得接觸評分參數，評鑑人員不得得知客戶合約金額。</span></li>
+<li><span><b>方法論公開。</b>評等計算方式公開，修改須經董事會批准並以新版本號發布。</span></li>
+<li><span><b>貢獻優先於流量。</b>評論者報酬依貢獻分計算，不以瀏覽數或按讚數為依據。</span></li>
+</ol>
+<ol class="law" style="counter-reset:art 4">
+<li><span><b>揭露義務。</b>評論者須揭露與企業之關係；推廣性內容一律標示，且不計入評等。</span></li>
+<li><span><b>可追溯。</b>每一次評等與人工修改均留存不可刪除之稽核紀錄。</span></li>
+<li><span><b>申訴權。</b>企業可提出證據申訴，由未參與原評等之人員複審。</span></li>
+<li><span><b>個資最小化。</b>僅蒐集評鑑所需資料，外部匯入資料先去識別化再入庫。</span></li>
+</ol>
+</div>
+</div></section>
+
+<section class="band" id="raci"><div class="wrap">
+<h2 data-sec="raci">部門權責：RACI 矩陣，每項工作僅一名最終決策者<span class="tag" hidden>這段先講</span></h2>
+<p><b>R</b> 執行、<b>A</b> 最終決策（每項僅一個）、<b>C</b> 事前諮詢、<b>I</b> 事後知會。部門依航空母艦式組織劃分：</p>
+<div class="scroll"><table class="raci" id="raciT"></table></div>
+<p class="hint">表格可左右滑動。</p>
+</div></section>
+
+<section class="band" id="tools"><div class="wrap">
+<h2 data-sec="tools">工具運用：各部門工具不同，交接以單一文件為準<span class="tag" hidden>這段先講</span></h2>
+<div class="scroll"><table class="stack">
+<thead><tr><th>溝通需求</th><th>常見工具</th><th>在這個專案的用法</th></tr></thead>
+<tbody>
+<tr><td>任務追蹤</td><td>Jira、Trello、Asana</td><td>每次方法論修改開一張單，從運營提案到上線都在同一張單上</td></tr>
+<tr><td>文件與決策紀錄</td><td>Notion、Confluence、Google 文件</td><td>方法論、章程、會議決議存在同一處，有版本紀錄</td></tr>
+<tr><td>架構圖與流程圖</td><td>Mermaid、draw.io、Miro</td><td>系統架構圖與本頁泳道圖，讓非技術部門也看得懂</td></tr>
+<tr><td>資料查看</td><td>Excel、Google 試算表、SQL、Looker Studio</td><td>運營看灌水異常、企業客戶看儀表板</td></tr>
+<tr><td>即時溝通</td><td>Slack、Teams、LINE 群組</td><td>緊急事件（大量假評論）用專用頻道，事後補文件</td></tr>
+</tbody></table></div>
+<h3>固定溝通節奏</h3>
+<div class="three">
+<div class="card"><h3>每週</h3><p style="margin:0">運營與未來工程對一次灌水與資料品質，15 分鐘，用同一份異常報表。</p></div>
+<div class="card"><h3>每月</h3><p style="margin:0">法務、行政、運營檢查付款與揭露是否合規。</p></div>
+<div class="card"><h3>每季</h3><p style="margin:0">董事會審查方法論版本、點數發放與申訴結果。</p></div>
+</div>
+</div></section>
+
+<section class="band" id="scope"><div class="wrap">
+<h2 data-sec="scope">能力範圍與協作分工<span class="tag" hidden>這段先講</span></h2>
+<div class="three">
+<div class="card"><h3>已具備</h3><ul><li>把市場現象拆成可執行的系統需求</li><li>畫出架構圖與跨部門流程</li><li>寫出組織規則與權責表</li><li>辨識利益衝突與法規風險</li></ul></div>
+<div class="card"><h3>學習中</h3><ul><li>資料庫基礎與 SQL 查詢</li><li>專案管理工具的實際操作</li><li>需求文件與驗收條件的寫法</li></ul></div>
+<div class="card hot"><h3>需協作補足</h3><ul><li>系統實作與資安：工程師</li><li>法規判斷：律師</li><li>灌水偵測模型：資料科學家</li><li>企業銷售：業務團隊</li></ul></div>
+</div>
+</div></section>
+
+<section class="band" id="tailor"><div class="wrap">
+<h2>職缺關鍵字對照</h2>
+<div class="scroll"><table class="stack">
+<thead><tr><th>職缺說明常見關鍵字</th><th>對應段落</th><th>產業案例替換</th></tr></thead>
+<tbody>
+<tr><td>跨部門溝通、協調</td><td>跨部門流程、工具運用</td><td>製造業：以保固與維修資料為例</td></tr>
+<tr><td>流程優化、專案控管</td><td>部門權責、跨部門流程</td><td>電商：以退貨率預警為例</td></tr>
+<tr><td>需求分析、產品規劃</td><td>市場分析、能力範圍</td><td>消費性電子：以早期發現評論為例</td></tr>
+<tr><td>權限管理、資訊安全</td><td>組織章程、部門權責</td><td>金融：以防火牆與稽核紀錄為例</td></tr>
+<tr><td>法遵、資料治理</td><td>組織章程、市場分析</td><td>任一產業：以去識別化與揭露義務為例</td></tr>
+</tbody></table></div>
+</div></section>
+
+<section class="band" id="pitch"><div class="wrap">
+<h2>三分鐘簡述（結尾依所選職缺調整）</h2>
+<p><button type="button" class="copy" id="copyP">複製內容</button> <span id="copied" class="hint" aria-live="polite"></span></p>
+<div class="script" id="script"></div>
+</div></section>
+
+<script>
+{
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ROLES=[
+{id:'pm',name:'產品經理',open:'功能由使用者問題推導，而非由技術可行性推導。',secs:['market','scope','comm'],why:['市場分析：使用者痛點與商業模式','能力範圍：工程與法務的分工界線','跨部門流程：需求在各關卡的交接'],qa:[['這個產品第一版要做什麼？','只做一個品類的網站評論加購買驗證，先證明「評論可以被保固資料驗證」。'],['成功指標為何？','看被證實評論的比例與企業續約率，不看評論總數。']],gap:'補強：使用者訪談、需求文件（PRD）寫法',end:'此方法（定義問題、拆解需求、安排部門交接）可直接應用於產品規劃工作。'},
+{id:'pmo',name:'專案管理',open:'每一步驟在執行前即明確負責人與決策者。',secs:['raci','comm','tools'],why:['部門權責：RACI 矩陣','跨部門流程：流程拆解與交接點','工具運用：會議節奏與文件管理'],qa:[['兩個部門意見衝突怎麼辦？','依權責表確認 A（最終決策者），將雙方影響整理為單一文件交其決策。'],['專案延誤如何處理？','先定位卡關的交接點；多數延誤源於交付物定義不清。']],gap:'補強：時程規劃、風險登錄表、PMP 或敏捷基礎',end:'此權責與交接設計可應用於專案追蹤與跨部門協調工作。'},
+{id:'mis',name:'資訊管理／IT 管理',open:'資訊系統服務於組織規則，權限設計依職責而定。',secs:['charter','raci','tools'],why:['組織章程：權限與資訊保密','部門權責：系統權限對應職責','工具運用：企業常用協作系統'],qa:[['權限要怎麼設計？','依章程的防火牆原則：業務看不到評分參數，評鑑看不到合約金額，所有修改留稽核紀錄。'],['資料庫程度？','已完成 12 張資料表的用途與關聯設計，SQL 學習中，實作與工程師協作。']],gap:'補強：SQL、權限管理概念、基礎資安',end:'此設計可應用於系統導入與權限管理工作，使工具對應各部門職責。'},
+{id:'ops',name:'營運／商業分析',open:'商業模式的檢視起點為金流的來源與去向。',secs:['market','tools','scope'],why:['市場分析：商業模式比較','工具運用：資料檢視與報表','能力範圍：資源與協作評估'],qa:[['這個模式怎麼賺錢？','企業與會員付資料費，固定比例進入貢獻收入池，其餘支撐營運。'],['最大風險？','冷啟動；對策為單一品類切入，並優先取得一至兩家企業的保固資料。']],gap:'補強：Excel 樞紐分析、基礎財務模型',end:'此分析方式可應用於營運資料整理，將市場觀察轉化為決策依據。'},
+{id:'gov',name:'法遵／資料治理',open:'平台公信力取決於明文的禁止事項。',secs:['charter','market','comm'],why:['組織章程：獨立性、揭露與個資最小化','市場分析：評等機構利益衝突案例','跨部門流程：法務把關節點'],qa:[['付錢給評論者合法嗎？','依各地薦證廣告規範判斷；本設計報酬與評論正負無關且規則公開，推廣內容一律標示，上線前須經律師確認。'],['個資怎麼處理？','外部資料先去識別化再入庫，只存分析所需欄位。']],gap:'補強：個資法、公平交易法基礎、資料分類分級',end:'此設計將規範寫入流程與系統，使合規成為事前控管。'}
+];
+const NAMES={market:'市場理解',charter:'組織章程',raci:'部門權責',comm:'跨部門溝通',tools:'工具運用',scope:'能力範圍'};
+let cur=ROLES[0];
+const rolesEl=document.getElementById('roles'),guide=document.getElementById('guide'),script=document.getElementById('script');
+const base='「第三方產品評鑑系統」為完整的營運與組織規劃。出發點：推動產品進步的多為理性粉絲，而現行平台以流量計酬，聲量與實際助益不相符。\n\n方案參考金融評等機構模式，並以其 2008 年「發行人付費」導致評等失準為借鏡，確立三項原則：資料驗證後入庫；評論者依貢獻而非流量計酬；企業付費僅取得資料使用權，不影響分數。\n\n組織面訂定八條章程，以 RACI 矩陣劃分董事會、運營、未來工程、維修工程與行政法務的權責，並以泳道圖定義跨部門處理流程。\n\n系統實作、法規判斷與偵測模型分別由工程師、律師與資料科學家負責；本人負責需求、規則與跨部門溝通的整合。\n\n';
+const render=()=>{
+rolesEl.innerHTML=ROLES.map(r=>`<button type="button" data-id="${r.id}" aria-pressed="${r===cur}">${esc(r.name)}</button>`).join('');
+guide.innerHTML=`<div><p class="open">${esc(cur.open)}</p><h3>重點段落</h3><ol>${cur.why.map((w,i)=>`<li><a href="#${cur.secs[i]}">${esc(NAMES[cur.secs[i]])}</a>：${esc(w.split('：')[1]||w)}</li>`).join('')}</ol><p class="hint" style="margin-top:10px">${esc(cur.gap)}</p></div><div><h3>常見提問</h3><dl class="qa">${cur.qa.map(q=>`<dt>${esc(q[0])}</dt><dd>${esc(q[1])}</dd>`).join('')}</dl></div>`;
+document.querySelectorAll('[data-sec]').forEach(h=>{const on=cur.secs.includes(h.dataset.sec);h.classList.toggle('hl',on);h.querySelector('.tag').hidden=!on});
+script.textContent=base+cur.end;
+try{localStorage.setItem('pf-role',cur.id)}catch(e){}
+};
+rolesEl.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cur=ROLES.find(r=>r.id===b.dataset.id)||cur;render()});
+try{const s=localStorage.getItem('pf-role');const f=ROLES.find(r=>r.id===s);if(f)cur=f}catch(e){}
+render();
+
+const DEPT=['董事會','運營','未來工程','維修工程','行政法務'];
+const TASKS=[
+['決定收費模式','A','R','C','I','C'],
+['修改評等方法論','A','C','R','I','C'],
+['評論者社群與客服','I','A','I','I','I'],
+['匯入接口開發與維運','I','C','A','R','I'],
+['灌水偵測規則','I','C','A','R','I'],
+['企業客戶簽約','I','A','I','I','R'],
+['點數發放與稅務','C','I','I','I','A'],
+['企業申訴複審','A','I','C','I','R'],
+['資安與備份','I','I','C','A','I']
+];
+document.getElementById('raciT').innerHTML=`<thead><tr><th>工作</th>${DEPT.map(d=>`<th>${esc(d)}</th>`).join('')}</tr></thead><tbody>${TASKS.map(t=>`<tr><td>${esc(t[0])}</td>${t.slice(1).map(v=>`<td class="${v==='A'||v==='R'?'R':''}">${esc(v)}</td>`).join('')}</tr>`).join('')}</tbody>`;
+
+const LANES=['董事會','運營','未來工程','維修工程','行政法務'];
+const STEPS=[[1,'發現新刷評手法','整理案例與數據'],[2,'分析並改規則','用舊資料回測'],[4,'法務檢查','個資與揭露'],[0,'批准方法論','發布新版本號'],[3,'上線新規則','留稽核紀錄'],[1,'對外公告','通知評論者與企業']];
+const s=document.getElementById('swim');
+const L=120,T=10,LH=76,BW=138,BH=52,CW=(1100-L-10)/STEPS.length;
+let h='<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>';
+LANES.forEach((n,i)=>{const y=T+i*LH;h+=`<rect x="0" y="${y}" width="1100" height="${LH}" fill="${i%2?'var(--bg)':'var(--panel)'}"/><text x="14" y="${y+LH/2+5}" font-size="14" font-weight="700" fill="currentColor">${esc(n)}</text>`});
+h+=`<line x1="${L-8}" y1="${T}" x2="${L-8}" y2="${T+LANES.length*LH}" stroke="var(--line)"/>`;
+const pos=STEPS.map((st,i)=>({x:L+i*CW+(CW-BW)/2,y:T+st[0]*LH+(LH-BH)/2}));
+pos.forEach((p,i)=>{if(i===0)return;const a=pos[i-1];const x1=a.x+BW,y1=a.y+BH/2,x2=p.x-2,y2=p.y+BH/2,mx=(x1+x2)/2;h+=`<polyline points="${x1},${y1} ${mx},${y1} ${mx},${y2} ${x2},${y2}" fill="none" stroke="currentColor" stroke-width="1.6" marker-end="url(#ah)"/>`});
+STEPS.forEach((st,i)=>{const p=pos[i];const key=i===1||i===3;h+=`<rect x="${p.x}" y="${p.y}" width="${BW}" height="${BH}" rx="7" fill="${key?'var(--orgsoft)':'var(--sky)'}" stroke="${key?'#ff7a1a':'var(--line)'}" stroke-width="${key?2:1}"/><text class="in" x="${p.x+BW/2}" y="${p.y+22}" text-anchor="middle" font-size="14" font-weight="700" fill="${key?'currentColor':'var(--skyink)'}">${i+1}. ${esc(st[1])}</text><text class="in" x="${p.x+BW/2}" y="${p.y+41}" text-anchor="middle" font-size="12.5" fill="${key?'currentColor':'var(--skyink)'}">${esc(st[2])}</text>`});
+s.innerHTML=h;
+
+document.getElementById('copyP').addEventListener('click',async()=>{const o=document.getElementById('copied');try{await navigator.clipboard.writeText(script.textContent);o.textContent='已複製'}catch(e){o.textContent='無法自動複製，請手動選取'}});
+}
+</script>
+<script>(function(){var h=location.hostname,m=h.match(/^([^.]+)\.github\.io$/);if(!m)return;var r=location.pathname.split('/').filter(Boolean)[0];var u='https://github.com/'+m[1]+(r&&!/\.html$/.test(r)?'/'+r:'/'+m[1]+'.github.io');document.querySelectorAll('a.repo-link').forEach(function(a){a.href=u});})();</script>
+</body>
+</html>

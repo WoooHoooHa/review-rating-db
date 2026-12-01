@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>資料庫 Demo｜第三方產品評鑑資料庫</title>
+<style>
+:root{--bg:#f6f9fc;--panel:#fff;--ink:#10223a;--mute:#5a6b80;--line:#d8e2ec;--navy:#10223a;--org:#ff7a1a;--orgsoft:#fff1e6;--ok:#1a8f5a;--oksoft:#e3f5ec;--no:#b4412f;--nosoft:#fbe9e5;--code:#0f1b2b}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.6}
+header{background:var(--navy);color:#fff;padding:36px 20px 28px}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+header h1{margin:0 0 8px;font-size:28px}
+header p{margin:0;color:#c9d8e6;max-width:760px}
+header nav{margin-top:18px;display:flex;flex-wrap:wrap;gap:8px}
+header nav a{color:#fff;text-decoration:none;border:1px solid #3a5372;border-radius:999px;padding:4px 14px;font-size:14px}
+header nav a:hover{border-color:var(--org);color:#ffb27a}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:-18px auto 0;position:relative}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.stat b{display:block;font-size:26px;color:var(--navy)}
+.stat span{color:var(--mute);font-size:13px}
+section{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:24px;margin:24px 0}
+section h2{margin:0 0 6px;font-size:21px}
+section h2 small{font-size:13px;color:var(--mute);font-weight:400;margin-left:8px}
+.lead{color:var(--mute);margin:0 0 16px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#eef3f8;font-weight:600;font-family:ui-monospace,Consolas,monospace;font-size:13px}
+td.num{text-align:right;font-variant-numeric:tabular-nums}
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:8px}
+tr.click{cursor:pointer}tr.click:hover td{background:#f3f7fb}
+tr.sel td{background:var(--orgsoft)!important}
+.tag{display:inline-block;padding:1px 8px;border-radius:999px;font-size:12px;font-weight:600}
+.free{background:#e8eef6;color:#2b4766}.paid{background:var(--orgsoft);color:#a84a00}
+.confirmed{background:var(--oksoft);color:var(--ok)}.not_confirmed{background:var(--nosoft);color:var(--no)}.pending{background:#eee;color:#555}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr);gap:20px}
+@media(max-width:800px){.grid2{grid-template-columns:1fr}}
+.detail h3{margin:0 0 8px;font-size:16px}
+.note{background:#f3f7fb;border-left:4px solid var(--org);padding:10px 14px;border-radius:0 8px 8px 0;font-size:14px;margin-top:14px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.tabs button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 12px;font:inherit;font-size:14px;cursor:pointer;color:var(--ink)}
+.tabs button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+pre{background:var(--code);color:#dce7f3;padding:14px 16px;border-radius:8px;overflow-x:auto;font-size:13px;line-height:1.55;margin:0 0 12px}
+pre .kw{color:#ffb27a}pre .cm{color:#7f93aa}
+.bars{display:flex;flex-direction:column;gap:12px}
+.bar{display:grid;grid-template-columns:110px 1fr 54px;gap:10px;align-items:center;font-size:14px}
+.track{background:#eef3f8;border-radius:6px;height:22px;position:relative;overflow:hidden}
+.fill{height:100%;background:var(--navy);border-radius:6px;transition:width .5s}
+.fill.promo{background:var(--org)}
+.switch{display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-size:14px;margin-bottom:14px;user-select:none}
+.switch input{width:18px;height:18px;accent-color:var(--org)}
+.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14px;margin:6px 0 4px}
+.flow div{background:#eef3f8;border:1px solid var(--line);border-radius:8px;padding:6px 10px}
+.flow i{color:var(--org);font-style:normal;font-weight:700}
+select{font:inherit;padding:6px 10px;border-radius:8px;border:1px solid var(--line);margin-bottom:12px}
+.er img{max-width:100%;border:1px solid var(--line);border-radius:8px}
+.rank{display:grid;grid-template-columns:34px 90px 1fr 60px 120px;gap:10px;align-items:center;font-size:14px;margin-bottom:10px}
+.rank .no{font-weight:700;color:var(--org);font-size:18px;text-align:center}
+.rank .fill{background:var(--org)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:10px}
+.card{border:1px solid var(--ok);background:var(--oksoft);border-radius:10px;padding:12px 14px;font-size:14px}
+.card b{font-size:17px}
+h3.sub{font-size:16px;margin:22px 0 6px}
+footer{color:var(--mute);font-size:13px;text-align:center;padding:10px 0 40px}
+footer a,section a{color:#c25a00}
+</style>
+</head>
+<body>
+<header>
+<div class="wrap">
+<h1>第三方產品評鑑資料庫：線上 Demo</h1>
+<p>用企業匯入的保固維修紀錄，事後驗證評論者的預測是否準確，再依準確度計算貢獻分。推廣內容與付費身分都不影響分數。本頁資料全部來自 MySQL 8.0 實際執行結果。</p>
+<nav>
+<a href="#scores">評論者分數</a><a href="#products">產品評分</a><a href="#queries">SQL 查詢</a><a href="#tables">資料表</a><a href="#er">ER 圖</a><a href="index.html">系統藍圖</a><a class="repo-link" href="#">GitHub 原始碼</a>
+</nav>
+</div>
+</header>
+
+<div class="wrap">
+<div class="stats" id="stats"></div>
+
+<section id="scores">
+<h2>評論者分數<small>CALL sp_calc_reviewer_scores(CURDATE())</small></h2>
+<p class="lead">點選任一評論者，下方顯示每則預測的驗證結果（<code>CALL sp_reviewer_report(id)</code>）。</p>
+<div class="flow"><div>理性評論提出預測</div><i>→</i><div>評論日之後 365 天內</div><i>→</i><div>同產品、同故障保固紀錄 ≥ 3 筆</div><i>→</i><div>confirmed：10 分 ×（無購買證明 0.5）×（上市 90 天內 2）</div></div>
+<div class="grid2" style="margin-top:14px">
+<div class="tbl"><table id="scoreTbl"></table></div>
+<div class="detail"><h3 id="detailTitle"></h3><div class="tbl"><table id="detailTbl"></table></div><div class="note" id="detailNote"></div></div>
+</div>
+</section>
+
+<section id="products">
+<h2>產品評分：推廣內容不計入<small>SELECT * FROM v_product_summary</small></h2>
+<p class="lead">官方平均只取理性評論。勾選下方開關，看混入推廣內容後分數被拉高多少。</p>
+<label class="switch"><input type="checkbox" id="promoToggle"> 混入推廣內容計算（對照用）</label>
+<div class="bars" id="bars"></div>
+</section>
+
+<section id="queries">
+<h2>SQL 查詢與執行結果</h2>
+<p class="lead">sql/05_demo_queries.sql（Q1–Q7）與 06_users.sql（Q8）的查詢與實際輸出。</p>
+<div class="tabs" id="qTabs"></div>
+<p id="qTitle" style="margin:0 0 8px;font-weight:600"></p>
+<pre id="qSql"></pre>
+<div class="tbl"><table id="qRes"></table></div>
+</section>
+
+<section id="tables">
+<h2>資料表內容</h2>
+<p class="lead">8 張資料表的範例資料。users 的 password_hash 為 bcrypt 雜湊值（此處只顯示前 20 字元），資料庫不存明碼。</p>
+<select id="tblSel"></select>
+<div class="tbl" style="max-height:420px;overflow:auto"><table id="tblView"></table></div>
+</section>
+
+<section id="er" class="er">
+<h2>ER 圖</h2>
+<p class="lead">評鑑核心 6 張表。另有會員帳號模組 users（對應 reviewers，一對一）、login_attempts（對應 users，一對多）。完整關係圖見 GitHub README。</p>
+<img src="docs/er_diagram.png" alt="ER 圖">
+</section>
+
+<section>
+<h2>核心檢視表：驗證規則寫在一處</h2>
+<p class="lead">LEFT JOIN 保固紀錄，沒有對應紀錄的預測仍會出現（計數為 0），準確度不會被高估。條件 <code>w.record_date &gt; r.review_date</code> 排除評論前就已發生的故障。</p>
+<pre id="viewSql"></pre>
+</section>
+</div>
+<footer>資料為虛構範例 · 執行環境 MySQL 8.0 · <a class="repo-link" href="#">GitHub 原始碼</a></footer>
+
+<script>
+const D = {"tables": {"products": {"cols": ["product_id", "product_name", "brand", "category", "launch_date"], "rows": [[1, "CleanBot X1", "淨川科技", "掃地機器人", "2025-01-10"], [2, "CleanBot X2", "淨川科技", "掃地機器人", "2025-03-01"], [3, "HomeVac S5", "家淨電器", "掃地機器人", "2025-02-15"], [4, "HomeVac S7", "家淨電器", "掃地機器人", "2025-06-01"]]}, "issue_types": {"cols": ["issue_code", "issue_name"], "rows": [["BATTERY", "電池膨脹或續航衰退"], ["BRUSH", "主刷馬達故障"], ["DOCK", "充電座接觸不良"], ["SENSOR", "感測器或避障失靈"], ["WHEEL", "驅動輪異音或卡死"]]}, "reviewers": {"cols": ["reviewer_id", "nickname", "member_type", "joined_at"], "rows": [[1, "阿哲", "free", "2024-11-01"], [2, "小美", "paid", "2024-12-15"], [3, "老王", "free", "2025-01-05"], [4, "Ken", "paid", "2025-01-20"], [5, "Ivy", "free", "2025-02-01"], [6, "Sam", "paid", "2025-03-01"]]}, "reviews": {"cols": ["review_id", "product_id", "reviewer_id", "track", "rating", "predicted_issue", "has_purchase_proof", "review_date", "content"], "rows": [[1, 1, 1, "rational", 3, "BATTERY", 1, "2025-02-20", "充滿電後機身背面明顯發燙，續航一個月內從 120 分鐘掉到 95 分鐘"], [2, 2, 1, "rational", 3, "BRUSH", 1, "2025-04-10", "主刷運轉時有間歇性頓挫，纏髮後馬達聲音變尖"], [3, 3, 1, "rational", 5, null, 1, "2025-03-20", "使用兩個月沒有異常，邊角清潔表現穩定"], [4, 4, 2, "rational", 2, "SENSOR", 1, "2025-07-01", "深色地毯邊緣常被誤判為懸崖，會在原地打轉"], [5, 1, 2, "rational", 4, "WHEEL", 1, "2025-03-01", "左輪轉動時偶有喀喀聲"], [6, 3, 2, "rational", 4, "BATTERY", 1, "2025-04-15", "擔心電池容量偏小，長期可能衰退"], [7, 1, 3, "rational", 2, "DOCK", 1, "2025-02-10", "回充時常對不準充電座"], [8, 2, 3, "rational", 2, "WHEEL", 0, "2025-04-20", "輪子看起來不耐用"], [9, 4, 3, "rational", 3, "BATTERY", 1, "2025-06-20", "電池應該撐不過一年"], [10, 3, 3, "rational", 3, "SENSOR", 1, "2025-03-05", "避障偶爾撞到椅腳"], [11, 1, 4, "promo", 5, null, 1, "2025-01-25", "開箱推薦！外型漂亮，App 很好上手"], [12, 2, 4, "promo", 5, null, 1, "2025-03-05", "新款上市第一時間入手，推爆"], [13, 4, 4, "promo", 5, null, 1, "2025-06-05", "家淨新機，安靜又聰明"], [14, 1, 5, "rational", 3, "BATTERY", 1, "2025-06-15", "用了四個月，電池續航只剩原本的七成"], [15, 4, 5, "rational", 2, "SENSOR", 1, "2025-08-20", "雷射頭沾灰後避障明顯變差"], [16, 2, 5, "rational", 4, null, 1, "2025-05-01", "吸力足夠，噪音可接受"], [17, 1, 6, "rational", 3, "BATTERY", 0, "2025-03-15", "朋友借用時注意到電池鼓起"], [18, 2, 6, "rational", 3, "BRUSH", 1, "2025-09-01", "主刷馬達聲音變大"], [19, 3, 6, "promo", 5, null, 1, "2025-04-01", "合作推薦：S5 性價比很高"], [20, 3, 5, "rational", 4, null, 1, "2025-05-10", "適合小坪數，集塵盒偏小"]]}, "warranty_records": {"cols": ["record_id", "product_id", "issue_code", "record_date", "days_after_purchase"], "rows": [[1, 1, "BATTERY", "2025-04-05", 72], [2, 1, "BATTERY", "2025-04-28", 95], [3, 1, "BATTERY", "2025-05-20", 110], [4, 1, "BATTERY", "2025-06-30", 160], [5, 1, "BATTERY", "2025-07-18", 175], [6, 1, "BATTERY", "2025-08-09", 201], [7, 1, "BATTERY", "2025-09-02", 220], [8, 1, "WHEEL", "2025-05-11", 118], [9, 2, "BRUSH", "2025-05-15", 60], [10, 2, "BRUSH", "2025-06-10", 85], [11, 2, "BRUSH", "2025-07-01", 102], [12, 2, "BRUSH", "2025-07-25", 130], [13, 2, "BRUSH", "2025-09-20", 190], [14, 2, "WHEEL", "2025-08-01", 140], [15, 3, "WHEEL", "2025-06-01", 100], [16, 3, "SENSOR", "2025-07-10", 130], [17, 4, "SENSOR", "2025-08-01", 50], [18, 4, "SENSOR", "2025-08-25", 70], [19, 4, "SENSOR", "2025-09-15", 95], [20, 4, "SENSOR", "2025-10-08", 110], [21, 4, "SENSOR", "2025-11-20", 150], [22, 4, "BATTERY", "2025-10-01", 105]]}, "reviewer_scores": {"cols": ["reviewer_id", "calc_date", "predictions", "confirmed", "accuracy_pct", "contribution_points", "promo_reviews"], "rows": [[1, "2026-12-01", 2, 2, "100.0", "40.0", 0], [2, "2026-12-01", 3, 1, "33.3", "20.0", 0], [3, "2026-12-01", 4, 0, "0.0", "0.0", 0], [4, "2026-12-01", 0, 0, null, "0.0", 3], [5, "2026-12-01", 2, 2, "100.0", "30.0", 0], [6, "2026-12-01", 2, 1, "50.0", "10.0", 1]]}, "users": {"cols": ["user_id", "email", "password_hash", "role", "reviewer_id", "status", "failed_login_count", "last_login_at", "created_at", "updated_at"], "rows": [[1, "azhe@example.com", "$2b$12$ZyfqGwPxpPMa4…", "reviewer", 1, "active", 0, null, "2026-12-01 12:29:50", "2026-12-01 12:29:50"], [2, "xiaomei@example.com", "$2b$12$fd/PXAyPg6IFn…", "reviewer", 2, "active", 0, null, "2026-12-01 12:29:50", "2026-12-01 12:29:50"], [3, "admin@example.com", "$2b$12$jQsydiHOs8sSD…", "admin", null, "active", 0, null, "2026-12-01 12:29:50", "2026-12-01 12:29:50"]]}, "login_attempts": {"cols": ["attempt_id", "user_id", "email", "success", "ip_address", "attempted_at"], "rows": [[1, 1, "azhe@example.com", 1, "203.0.113.10", "2025-12-01 09:00:00"], [2, 2, "xiaomei@example.com", 0, "203.0.113.22", "2025-12-01 09:05:00"], [3, 2, "xiaomei@example.com", 1, "203.0.113.22", "2025-12-01 09:06:00"]]}}, "scores": {"cols": ["reviewer_id", "nickname", "member_type", "predictions", "confirmed", "accuracy_pct", "contribution_points", "promo_reviews"], "rows": [[1, "阿哲", "free", 2, 2, "100.0", "40.0", 0], [5, "Ivy", "free", 2, 2, "100.0", "30.0", 0], [2, "小美", "paid", 3, 1, "33.3", "20.0", 0], [6, "Sam", "paid", 2, 1, "50.0", "10.0", 1], [3, "老王", "free", 4, 0, "0.0", "0.0", 0], [4, "Ken", "paid", 0, 0, null, "0.0", 3]]}, "reports": {"1": {"cols": ["review_id", "product_name", "issue_name", "review_date", "days_since_launch", "has_purchase_proof", "matched_records", "status", "points"], "rows": [[1, "CleanBot X1", "電池膨脹或續航衰退", "2025-02-20", 41, 1, 7, "confirmed", "20.0"], [2, "CleanBot X2", "主刷馬達故障", "2025-04-10", 40, 1, 5, "confirmed", "20.0"]]}, "2": {"cols": ["review_id", "product_name", "issue_name", "review_date", "days_since_launch", "has_purchase_proof", "matched_records", "status", "points"], "rows": [[5, "CleanBot X1", "驅動輪異音或卡死", "2025-03-01", 50, 1, 1, "not_confirmed", "0"], [6, "HomeVac S5", "電池膨脹或續航衰退", "2025-04-15", 59, 1, 0, "not_confirmed", "0"], [4, "HomeVac S7", "感測器或避障失靈", "2025-07-01", 30, 1, 5, "confirmed", "20.0"]]}, "3": {"cols": ["review_id", "product_name", "issue_name", "review_date", "days_since_launch", "has_purchase_proof", "matched_records", "status", "points"], "rows": [[7, "CleanBot X1", "充電座接觸不良", "2025-02-10", 31, 1, 0, "not_confirmed", "0"], [10, "HomeVac S5", "感測器或避障失靈", "2025-03-05", 18, 1, 1, "not_confirmed", "0"], [8, "CleanBot X2", "驅動輪異音或卡死", "2025-04-20", 50, 0, 1, "not_confirmed", "0"], [9, "HomeVac S7", "電池膨脹或續航衰退", "2025-06-20", 19, 1, 1, "not_confirmed", "0"]]}, "4": {"cols": ["review_id", "product_name", "issue_name", "review_date", "days_since_launch", "has_purchase_proof", "matched_records", "status", "points"], "rows": []}, "5": {"cols": ["review_id", "product_name", "issue_name", "review_date", "days_since_launch", "has_purchase_proof", "matched_records", "status", "points"], "rows": [[14, "CleanBot X1", "電池膨脹或續航衰退", "2025-06-15", 156, 1, 4, "confirmed", "10.0"], [15, "HomeVac S7", "感測器或避障失靈", "2025-08-20", 80, 1, 4, "confirmed", "20.0"]]}, "6": {"cols": ["review_id", "product_name", "issue_name", "review_date", "days_since_launch", "has_purchase_proof", "matched_records", "status", "points"], "rows": [[17, "CleanBot X1", "電池膨脹或續航衰退", "2025-03-15", 64, 0, 7, "confirmed", "10.0"], [18, "CleanBot X2", "主刷馬達故障", "2025-09-01", 184, 1, 1, "not_confirmed", "0"]]}}, "summary": {"cols": ["product_id", "product_name", "brand", "official_avg_rating", "rational_reviews", "promo_reviews", "avg_if_promo_counted", "warranty_records"], "rows": [[1, "CleanBot X1", "淨川科技", "3.00", "5", "1", "3.33", 8], [2, "CleanBot X2", "淨川科技", "3.00", "4", "1", "3.40", 6], [3, "HomeVac S5", "家淨電器", "4.00", "4", "1", "4.20", 2], [4, "HomeVac S7", "家淨電器", "2.33", "3", "1", "3.00", 6]]}, "queries": [{"title": "Q1 每則預測的驗證結果（JOIN + LEFT JOIN + GROUP BY，見 v_review_validation）", "sql": "SELECT review_id, nickname, product_name, issue_name, review_date,\n       matched_records, status, points\nFROM v_review_validation\nORDER BY review_id;", "result": {"cols": ["review_id", "nickname", "product_name", "issue_name", "review_date", "matched_records", "status", "points"], "rows": [[1, "阿哲", "CleanBot X1", "電池膨脹或續航衰退", "2025-02-20", 7, "confirmed", "20.0"], [2, "阿哲", "CleanBot X2", "主刷馬達故障", "2025-04-10", 5, "confirmed", "20.0"], [4, "小美", "HomeVac S7", "感測器或避障失靈", "2025-07-01", 5, "confirmed", "20.0"], [5, "小美", "CleanBot X1", "驅動輪異音或卡死", "2025-03-01", 1, "not_confirmed", "0"], [6, "小美", "HomeVac S5", "電池膨脹或續航衰退", "2025-04-15", 0, "not_confirmed", "0"], [7, "老王", "CleanBot X1", "充電座接觸不良", "2025-02-10", 0, "not_confirmed", "0"], [8, "老王", "CleanBot X2", "驅動輪異音或卡死", "2025-04-20", 1, "not_confirmed", "0"], [9, "老王", "HomeVac S7", "電池膨脹或續航衰退", "2025-06-20", 1, "not_confirmed", "0"], [10, "老王", "HomeVac S5", "感測器或避障失靈", "2025-03-05", 1, "not_confirmed", "0"], [14, "Ivy", "CleanBot X1", "電池膨脹或續航衰退", "2025-06-15", 4, "confirmed", "10.0"], [15, "Ivy", "HomeVac S7", "感測器或避障失靈", "2025-08-20", 4, "confirmed", "20.0"], [17, "Sam", "CleanBot X1", "電池膨脹或續航衰退", "2025-03-15", 7, "confirmed", "10.0"], [18, "Sam", "CleanBot X2", "主刷馬達故障", "2025-09-01", 1, "not_confirmed", "0"]]}}, {"title": "Q2 計算並寫入評論者分數（預存程序 + 交易）", "sql": "CALL sp_calc_reviewer_scores(CURDATE());", "result": {"cols": ["reviewer_id", "nickname", "member_type", "predictions", "confirmed", "accuracy_pct", "contribution_points", "promo_reviews"], "rows": [[1, "阿哲", "free", 2, 2, "100.0", "40.0", 0], [5, "Ivy", "free", 2, 2, "100.0", "30.0", 0], [2, "小美", "paid", 3, 1, "33.3", "20.0", 0], [6, "Sam", "paid", 2, 1, "50.0", "10.0", 1], [3, "老王", "free", 4, 0, "0.0", "0.0", 0], [4, "Ken", "paid", 0, 0, null, "0.0", 3]]}}, {"title": "Q3 單一評論者的明細", "sql": "CALL sp_reviewer_report(1);", "result": {"cols": ["review_id", "product_name", "issue_name", "review_date", "days_since_launch", "has_purchase_proof", "matched_records", "status", "points"], "rows": [[1, "CleanBot X1", "電池膨脹或續航衰退", "2025-02-20", 41, 1, 7, "confirmed", "20.0"], [2, "CleanBot X2", "主刷馬達故障", "2025-04-10", 40, 1, 5, "confirmed", "20.0"]]}}, {"title": "Q4 產品摘要：官方分數排除推廣內容", "sql": "SELECT * FROM v_product_summary ORDER BY product_id;", "result": {"cols": ["product_id", "product_name", "brand", "official_avg_rating", "rational_reviews", "promo_reviews", "avg_if_promo_counted", "warranty_records"], "rows": [[1, "CleanBot X1", "淨川科技", "3.00", "5", "1", "3.33", 8], [2, "CleanBot X2", "淨川科技", "3.00", "4", "1", "3.40", 6], [3, "HomeVac S5", "家淨電器", "4.00", "4", "1", "4.20", 2], [4, "HomeVac S7", "家淨電器", "2.33", "3", "1", "3.00", 6]]}}, {"title": "Q5 付費與否不影響分數：依會員類型比較平均準確度", "sql": "SELECT rv.member_type,\n       COUNT(*)                         AS reviewers,\n       ROUND(AVG(s.accuracy_pct), 1)    AS avg_accuracy_pct,\n       SUM(s.contribution_points)       AS total_points\nFROM reviewer_scores s\nJOIN reviewers rv ON rv.reviewer_id = s.reviewer_id\nWHERE s.calc_date = CURDATE()\nGROUP BY rv.member_type;", "result": {"cols": ["member_type", "reviewers", "avg_accuracy_pct", "total_points"], "rows": [["free", 3, "66.7", "70.0"], ["paid", 3, "41.7", "30.0"]]}}, {"title": "Q6 各產品最常見的故障類型（視窗函式 ROW_NUMBER）", "sql": "SELECT product_name, issue_name, cnt\nFROM (\n  SELECT p.product_name, it.issue_name, COUNT(*) AS cnt,\n         ROW_NUMBER() OVER (PARTITION BY p.product_id ORDER BY COUNT(*) DESC, it.issue_name) AS rn\n  FROM warranty_records w\n  JOIN products p     ON p.product_id  = w.product_id\n  JOIN issue_types it ON it.issue_code = w.issue_code\n  GROUP BY p.product_id, p.product_name, it.issue_name\n) x\nWHERE rn = 1;", "result": {"cols": ["product_name", "issue_name", "cnt"], "rows": [["CleanBot X1", "電池膨脹或續航衰退", 7], ["CleanBot X2", "主刷馬達故障", 5], ["HomeVac S5", "感測器或避障失靈", 1], ["HomeVac S7", "感測器或避障失靈", 5]]}}, {"title": "Q7 子查詢：準確度高於全體平均的評論者", "sql": "SELECT rv.nickname, s.accuracy_pct\nFROM reviewer_scores s\nJOIN reviewers rv ON rv.reviewer_id = s.reviewer_id\nWHERE s.calc_date = CURDATE()\n  AND s.accuracy_pct > (SELECT AVG(accuracy_pct) FROM reviewer_scores\n                        WHERE calc_date = CURDATE());", "result": {"cols": ["nickname", "accuracy_pct"], "rows": [["阿哲", "100.0"], ["Ivy", "100.0"]]}}, {"title": "Q8 會員帳號與評論者資料（LEFT JOIN，不選出 password_hash）", "sql": "SELECT u.user_id, u.email, u.role, rv.nickname, rv.member_type, u.status\nFROM users u\nLEFT JOIN reviewers rv ON rv.reviewer_id = u.reviewer_id\nORDER BY u.user_id;", "result": {"cols": ["user_id", "email", "role", "nickname", "member_type", "status"], "rows": [[1, "azhe@example.com", "reviewer", "阿哲", "free", "active"], [2, "xiaomei@example.com", "reviewer", "小美", "paid", "active"], [3, "admin@example.com", "admin", null, null, "active"]]}}], "view_sql": "CREATE VIEW v_review_validation AS\nSELECT\n  t.review_id,\n  t.reviewer_id,\n  t.nickname,\n  t.product_name,\n  t.predicted_issue,\n  t.issue_name,\n  t.review_date,\n  t.days_since_launch,\n  t.has_purchase_proof,\n  t.matched_records,\n  CASE\n    WHEN t.matched_records >= 3 THEN 'confirmed'\n    WHEN DATE_ADD(t.review_date, INTERVAL 365 DAY) > CURDATE() THEN 'pending'\n    ELSE 'not_confirmed'\n  END AS status,\n  CASE\n    WHEN t.matched_records >= 3\n      THEN 10\n         * IF(t.has_purchase_proof, 1.0, 0.5)\n         * IF(t.days_since_launch <= 90, 2, 1)\n    ELSE 0\n  END AS points\nFROM (\n  SELECT\n    r.review_id,\n    r.reviewer_id,\n    rv.nickname,\n    p.product_name,\n    r.predicted_issue,\n    it.issue_name,\n    r.review_date,\n    DATEDIFF(r.review_date, p.launch_date) AS days_since_launch,\n    r.has_purchase_proof,\n    COUNT(w.record_id) AS matched_records\n  FROM reviews r\n  JOIN reviewers   rv ON rv.reviewer_id = r.reviewer_id\n  JOIN products    p  ON p.product_id   = r.product_id\n  JOIN issue_types it ON it.issue_code  = r.predicted_issue\n  LEFT JOIN warranty_records w\n         ON w.product_id  = r.product_id\n        AND w.issue_code  = r.predicted_issue\n        AND w.record_date >  r.review_date\n        AND w.record_date <= DATE_ADD(r.review_date, INTERVAL 365 DAY)\n  WHERE r.track = 'rational'\n  GROUP BY r.review_id, r.reviewer_id, rv.nickname, p.product_name,\n           r.predicted_issue, it.issue_name, r.review_date,\n           p.launch_date, r.has_purchase_proof\n) AS t;"};
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? 'NULL').replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+function cell(c, v){
+  if (v === null) return '<td style="color:#9aa">NULL</td>';
+  if (c === 'member_type') return `<td><span class="tag ${v}">${v}</span></td>`;
+  if (c === 'status' && /confirmed|pending/.test(v)) return `<td><span class="tag ${v}">${v}</span></td>`;
+  if (typeof v === 'number' || /^-?\d+(\.\d+)?$/.test(v)) return `<td class="num">${v}</td>`;
+  return `<td>${esc(v)}</td>`;
+}
+function render(el, r, opts={}){
+  let h = '<tr>' + r.cols.map(c => `<th>${c}</th>`).join('') + '</tr>';
+  r.rows.forEach((row, i) => {
+    h += `<tr${opts.click ? ` class="click" data-i="${i}"` : ''}>` + row.map((v, j) => cell(r.cols[j], v)).join('') + '</tr>';
+  });
+  if (!r.rows.length) h += `<tr><td colspan="${r.cols.length}" style="color:#9aa">（沒有資料）</td></tr>`;
+  el.innerHTML = h;
+}
+function hl(sql){
+  return esc(sql).replace(/(--[^\n]*)/g,'<span class="cm">$1</span>')
+    .replace(/\b(WITH|LIMIT|RANK|DISTINCT|SELECT|FROM|WHERE|JOIN|LEFT|ON|AND|GROUP BY|ORDER BY|AS|CASE|WHEN|THEN|ELSE|END|CALL|CREATE VIEW|COUNT|SUM|AVG|ROUND|OVER|PARTITION BY|ROW_NUMBER|IF|DATE_ADD|INTERVAL|DATEDIFF|DESC|USE)\b/g,'<span class="kw">$1</span>');
+}
+// stats
+const T = D.tables;
+$('#stats').innerHTML = [
+  [Object.keys(T).length,'資料表'],[T.reviews.rows.length,'則評論'],[T.warranty_records.rows.length,'筆保固紀錄'],
+  [T.reviewers.rows.length,'位評論者'],['2 / 2','檢視表 / 預存程序']
+].map(([b,s]) => `<div class="stat"><b>${b}</b><span>${s}</span></div>`).join('');
+
+// scores
+render($('#scoreTbl'), D.scores, {click:true});
+function pick(i){
+  document.querySelectorAll('#scoreTbl tr.click').forEach(tr => tr.classList.toggle('sel', +tr.dataset.i === i));
+  const row = D.scores.rows[i], id = row[0], name = row[1];
+  $('#detailTitle').textContent = `${name} 的預測明細`;
+  render($('#detailTbl'), D.reports[id]);
+  const promo = row[7], pred = row[3];
+  let n = pred === 0 ? `${name} 沒有提出任何預測，準確度為 NULL；推廣內容 ${promo} 則另計，不進入準確度。`
+        : `${pred} 則預測中 ${row[4]} 則被保固資料證實，準確度 ${row[5]}%，貢獻分 ${row[6]}。`;
+  if (row[2] === 'paid') n += ' 付費會員，計分公式不引用 member_type。';
+  $('#detailNote').textContent = n;
+}
+document.querySelectorAll('#scoreTbl tr.click').forEach(tr => tr.onclick = () => pick(+tr.dataset.i));
+pick(0);
+
+// product bars
+const S = D.summary, ci = n => S.cols.indexOf(n);
+function bars(){
+  const promo = $('#promoToggle').checked;
+  $('#bars').innerHTML = S.rows.map(r => {
+    const v = +(promo ? r[ci('avg_if_promo_counted')] : r[ci('official_avg_rating')]);
+    return `<div class="bar"><span>${r[ci('product_name')]}</span><div class="track"><div class="fill ${promo?'promo':''}" style="width:${v/5*100}%"></div></div><b>${v.toFixed(2)}</b></div>`;
+  }).join('');
+}
+$('#promoToggle').onchange = bars; bars();
+
+
+
+// queries
+D.queries.forEach((q, i) => {
+  const b = document.createElement('button'); b.textContent = q.title.split(' ')[0];
+  b.onclick = () => showQ(i); $('#qTabs').appendChild(b);
+});
+function showQ(i){
+  const q = D.queries[i];
+  document.querySelectorAll('#qTabs button').forEach((b, j) => b.classList.toggle('on', i === j));
+  $('#qTitle').textContent = q.title; $('#qSql').innerHTML = hl(q.sql); render($('#qRes'), q.result);
+}
+showQ(0);
+
+// tables
+Object.keys(T).forEach(t => $('#tblSel').insertAdjacentHTML('beforeend', `<option>${t}</option>`));
+$('#tblSel').onchange = e => render($('#tblView'), T[e.target.value]);
+render($('#tblView'), T.products);
+$('#viewSql').innerHTML = hl(D.view_sql);
+
+// GitHub link
+(function(){var m=location.hostname.match(/^([^.]+)\.github\.io$/);if(!m)return;var r=location.pathname.split('/').filter(Boolean)[0];var u='https://github.com/'+m[1]+(r&&!/\.html$/.test(r)?'/'+r:'/'+m[1]+'.github.io');document.querySelectorAll('a.repo-link').forEach(a=>a.href=u);})();
+</script>
+</body>
+</html>

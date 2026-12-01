@@ -1,0 +1,209 @@
+# 第三方產品評鑑資料庫（MySQL）
+
+以保固維修紀錄「事後驗證」評論準確度的評鑑資料庫。評論者在評論中指出產品可能出現的問題；之後企業匯入的保固紀錄若出現同類故障，該則評論判定為「事後被證實」，評論者依預測準確度取得貢獻分。
+
+- **技術**：MySQL 8.0 / 8.4、SQL（DDL、DML、檢視表、預存程序、交易、視窗函式）、Python（bcrypt 密碼雜湊示範）
+- **規模**：8 張資料表、2 個檢視表、2 個預存程序、8 段示範查詢，附範例資料可直接執行
+- **線上 Demo**：`demo.html`，瀏覽器直接查看評論者分數、產品評分、每段 SQL 與執行結果、資料表內容，不需安裝 MySQL（以 GitHub Pages 發布，網址見右側 About）
+- **其他頁面**：系統藍圖 `index.html`、作品說明 `portfolio.html`
+
+## 解決的問題
+
+一般評論網站的分數容易被灌水，也無法分辨評論者的判斷是否可靠。本資料庫以三條規則處理：
+
+1. **用事後資料驗證預測**：只採計評論發表「之後」的保固紀錄，評論者無法看到故障資料再補寫評論。
+2. **理性評論與推廣內容分開**：推廣內容（`track = 'promo'`）不計入官方評分與準確度。
+3. **付費不影響分數**：付費會員只多看資料，`member_type` 不出現在任何計分公式中。
+
+## ER 圖
+
+```mermaid
+erDiagram
+    products        ||--o{ reviews          : "被評論"
+    products        ||--o{ warranty_records : "產生保固紀錄"
+    issue_types     ||--o{ reviews          : "預測故障類型"
+    issue_types     ||--o{ warranty_records : "實際故障類型"
+    reviewers       ||--o{ reviews          : "撰寫"
+    reviewers       ||--o{ reviewer_scores  : "每次計算一筆"
+    reviewers       ||--o| users            : "登入帳號"
+    users           ||--o{ login_attempts   : "登入紀錄"
+
+    products {
+        INT product_id PK
+        VARCHAR product_name UK
+        VARCHAR brand
+        DATE launch_date
+    }
+    issue_types {
+        VARCHAR issue_code PK
+        VARCHAR issue_name
+    }
+    reviewers {
+        INT reviewer_id PK
+        VARCHAR nickname
+        ENUM member_type "free / paid"
+    }
+    reviews {
+        INT review_id PK
+        INT product_id FK
+        INT reviewer_id FK
+        ENUM track "rational / promo"
+        TINYINT rating "1-5"
+        VARCHAR predicted_issue FK
+        BOOLEAN has_purchase_proof
+        DATE review_date
+    }
+    warranty_records {
+        INT record_id PK
+        INT product_id FK
+        VARCHAR issue_code FK
+        DATE record_date
+    }
+    reviewer_scores {
+        DATE calc_date PK
+        INT reviewer_id PK
+        DECIMAL accuracy_pct
+        DECIMAL contribution_points
+    }
+    users {
+        INT user_id PK
+        VARCHAR email UK
+        CHAR password_hash "bcrypt 60 字元"
+        ENUM role "reviewer / company / admin"
+        INT reviewer_id FK
+        ENUM status "active / locked / disabled"
+    }
+    login_attempts {
+        BIGINT attempt_id PK
+        INT user_id FK
+        BOOLEAN success
+        DATETIME attempted_at
+    }
+```
+
+評鑑核心 6 張表的完整欄位圖：[docs/er_diagram.png](docs/er_diagram.png)
+
+## 資料表
+
+| 資料表 | 用途 |
+|---|---|
+| `products` | 產品，含上市日期（判斷是否為早期發現） |
+| `issue_types` | 故障類型代碼表，評論與保固紀錄共用，確保兩邊可比對 |
+| `reviewers` | 評論者，`member_type` 為 free 或 paid |
+| `reviews` | 評論，`track` 區分理性評論與推廣內容，`predicted_issue` 為預測的故障 |
+| `warranty_records` | 保固維修紀錄，已去識別化，不存顧客姓名 |
+| `reviewer_scores` | 評論者分數，主鍵為（計算日期, 評論者），每次計算另存一筆 |
+| `users` | 會員帳號，密碼只存 bcrypt 雜湊值 |
+| `login_attempts` | 登入紀錄，成功與失敗都記錄，供稽核與帳號鎖定 |
+
+## 驗證與計分規則
+
+1. 只驗證理性評論中有提出預測問題的評論。
+2. 評論發表**之後** 365 天內，同產品、同故障類型的保固紀錄達 3 筆以上，判定為 `confirmed`。
+3. 觀察期未結束且未達門檻為 `pending`；觀察期結束仍未達門檻為 `not_confirmed`。
+4. 每則被證實的評論 10 分；沒有購買證明 ×0.5；產品上市 90 天內發表 ×2。
+
+## 會員帳號與密碼
+
+- `password_hash` 固定 `CHAR(60)`，存放 bcrypt 輸出（例如 `$2b$12$...`）。salt 已包含在雜湊值內，不另開欄位。
+- 雜湊在應用程式端產生，資料庫只儲存與比對 email。`CHECK` 約束拒絕非 bcrypt 格式的值，防止誤存明碼。
+- 連續登入失敗 5 次，`status` 改為 `locked`；每次登入都寫入 `login_attempts`。
+- 登入失敗時不區分「帳號不存在」與「密碼錯誤」，避免洩漏哪些 email 已註冊。
+- 註冊與登入流程範例：[examples/auth_demo.py](examples/auth_demo.py)（參數化查詢，防 SQL injection）。
+
+範例帳號 `azhe@example.com`、`xiaomei@example.com`、`admin@example.com`，密碼皆為 `Demo1234!`。三筆雜湊值互不相同，因為 bcrypt 每次使用隨機 salt。
+
+## 執行結果
+
+以下為 `CALL sp_calc_reviewer_scores(CURDATE());` 在範例資料上的輸出（MySQL 8.0 實測，完整輸出見 [docs/sample_output.txt](docs/sample_output.txt)）：
+
+| 評論者 | 會員 | 預測 | 證實 | 準確度 | 貢獻分 | 推廣內容 |
+|---|---|---|---|---|---|---|
+| 阿哲 | free | 2 | 2 | 100.0% | 40 | 0 |
+| Ivy | free | 2 | 2 | 100.0% | 30 | 0 |
+| 小美 | paid | 3 | 1 | 33.3% | 20 | 0 |
+| Sam | paid | 2 | 1 | 50.0% | 10 | 1 |
+| 老王 | free | 4 | 0 | 0.0% | 0 | 0 |
+| Ken | paid | 0 | 0 | — | 0 | 3 |
+
+- Ken 只發推廣內容，準確度為空值，推廣內容另計 3 則。
+- 付費會員平均準確度 41.7%，低於免費會員 66.7%，付費身分沒有帶來分數優勢。
+- 產品 HomeVac S7 官方平均 2.33 分；若混入推廣內容會變成 3.00 分（`v_product_summary`）。
+
+## 使用的 SQL 技術
+
+| 技術 | 位置 |
+|---|---|
+| 正規化、主鍵、外鍵、UNIQUE、CHECK 約束 | `01_schema.sql`、`06_users.sql` |
+| 複合索引 | `idx_warranty_product_issue (product_id, issue_code, record_date)`，對應驗證時的比對條件 |
+| INNER JOIN、LEFT JOIN | `v_review_validation`：LEFT JOIN 保固紀錄，沒有對應紀錄的評論仍會出現，計數為 0 |
+| GROUP BY、條件聚合 | `SUM(status = 'confirmed')`、`AVG(CASE WHEN ...)` |
+| 檢視表 | 驗證規則集中在 `v_review_validation`，其他查詢共用 |
+| 預存程序、交易、錯誤處理 | `sp_calc_reviewer_scores`：`START TRANSACTION` 包住刪除與寫入，發生錯誤即 `ROLLBACK` |
+| 子查詢、視窗函式 | `05_demo_queries.sql` 的 Q6（`ROW_NUMBER`）、Q7 |
+
+## 設計決策
+
+**只算評論之後的保固紀錄**：條件 `w.record_date > r.review_date` 保證是預測而不是事後描述。
+
+**LEFT JOIN 而不是 JOIN**：預測錯誤的評論沒有對應的保固紀錄，INNER JOIN 會讓它們消失，準確度被高估。
+
+**交易**：重算分數包含「刪除當天舊紀錄」與「寫入新紀錄」兩步，交易保證兩步一起成功或一起還原。
+
+**分數另存一筆**：保留每次計算的歷史，發生爭議時可查出當時的分數與依據。
+
+**資料量增加時**：複合索引依比對條件順序建立；再擴大時可將 `v_review_validation` 改為定期寫入實體表。
+
+## 專案結構
+
+```
+├── sql/
+│   ├── 01_schema.sql         建立資料庫 rating_db 與 6 張評鑑資料表
+│   ├── 02_seed.sql           範例資料：4 款產品、6 位評論者、20 則評論、22 筆保固紀錄
+│   ├── 03_views.sql          檢視表 v_review_validation、v_product_summary
+│   ├── 04_procedures.sql     預存程序 sp_calc_reviewer_scores、sp_reviewer_report
+│   ├── 05_demo_queries.sql   7 段示範查詢
+│   ├── 06_users.sql          會員帳號與登入紀錄（bcrypt）
+│   ├── all_in_one.sql        以上 6 個檔案合併，給 MySQL Workbench 一次執行
+│   └── run_all.sql           給命令列 source 使用
+├── examples/auth_demo.py     註冊與登入示範（Python + bcrypt）
+├── docs/
+│   ├── INSTALL_WINDOWS.md    Windows 安裝與執行步驟
+│   ├── er_diagram.png        評鑑核心 ER 圖
+│   └── sample_output.txt     全部腳本的實際執行輸出
+├── demo.html                 線上 Demo（資料取自 MySQL 實際執行結果）
+├── index.html                系統藍圖（GitHub Pages 首頁）
+└── portfolio.html            作品說明頁
+```
+
+## 如何執行
+
+需要 MySQL 8.0 以上。
+
+**MySQL Workbench**：File → Open SQL Script 開啟 `sql/all_in_one.sql`，按黃色閃電執行全部。
+
+**命令列**：
+
+```bash
+cd sql
+mysql -u root -p --default-character-set=utf8mb4
+mysql> source run_all.sql
+```
+
+執行後驗證：
+
+```sql
+USE rating_db;
+CALL sp_calc_reviewer_scores(CURDATE());   -- 計算所有評論者分數
+CALL sp_reviewer_report(2);                -- 小美的預測明細
+SELECT * FROM v_product_summary;           -- 產品摘要
+```
+
+`all_in_one.sql` 開頭會刪除並重建 `rating_db`，可重複執行。從零安裝 MySQL 的完整步驟見 [docs/INSTALL_WINDOWS.md](docs/INSTALL_WINDOWS.md)。
+
+**會員登入示範（選用）**：
+
+```bash
+pip install bcrypt pymysql
+python examples/auth_demo.py   # 先修改檔案內的資料庫密碼
+```
