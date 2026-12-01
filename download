@@ -1,0 +1,4 @@
+# demo.html 由 MySQL 查詢結果產生，資料內嵌於頁面，不列入語言統計
+demo.html linguist-generated=true
+# all_in_one.sql 為 01 到 08 的合併檔
+sql/all_in_one.sql linguist-generated=true

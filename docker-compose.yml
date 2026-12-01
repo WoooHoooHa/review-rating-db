@@ -1,0 +1,29 @@
+# 一鍵啟動：docker compose up --build
+# API 文件：http://localhost:8000/docs
+services:
+  db:
+    image: mysql:8.0
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpw
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+    volumes:
+      - ./sql/all_in_one.sql:/docker-entrypoint-initdb.d/all_in_one.sql:ro
+    ports:
+      - "3306:3306"
+    healthcheck:
+      test: ["CMD", "mysql", "-uroot", "-prootpw", "-e", "SELECT COUNT(*) FROM rating_db.referral_orders"]
+      interval: 5s
+      retries: 30
+
+  api:
+    build: ./api
+    environment:
+      DB_HOST: db
+      DB_USER: root
+      DB_PASSWORD: rootpw
+      JWT_SECRET: please-change-this-secret-in-production
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy

@@ -81,48 +81,62 @@
 | 阿哲     |             3 |      10.0 |        100.0 |   40.0 |
 | Ivy      |             5 |      10.0 |        100.0 |   30.0 |
 +----------+---------------+-----------+--------------+--------+
-+-----------+---------------+-------------+---------------------+----------------+-------------+------------------+---------------+-------------+-----------+--------------+---------------------+--------------+
-| review_id | product_model | complainant | posted_at           | light_purchase | light_photo | model_complaints | verify_status | assigned_by | assignee  | completed_by | completed_at        | confirmed_by |
-+-----------+---------------+-------------+---------------------+----------------+-------------+------------------+---------------+-------------+-----------+--------------+---------------------+--------------+
-|        18 | CleanBot X2   | Sam         | 2025-09-01 21:59:06 |              1 |           0 |                5 | unassigned    | NULL        | NULL      | NULL         | NULL                | NULL         |
-|        15 | HomeVac S7    | Ivy         | 2025-08-20 19:39:15 |              1 |           0 |                5 | assigned      | 王主管      | 陳專員    | NULL         | NULL                | NULL         |
-|         4 | HomeVac S7    | 小美        | 2025-07-01 11:06:28 |              1 |           1 |                5 | in_progress   | 王主管      | 林專員    | NULL         | NULL                | NULL         |
-|         9 | HomeVac S7    | 老王        | 2025-06-20 14:59:33 |              1 |           0 |                1 | unassigned    | NULL        | NULL      | NULL         | NULL                | NULL         |
-|        14 | CleanBot X1   | Ivy         | 2025-06-15 18:52:38 |              1 |           1 |                7 | unassigned    | NULL        | NULL      | NULL         | NULL                | NULL         |
-|         8 | CleanBot X2   | 老王        | 2025-04-20 14:12:56 |              0 |           1 |                1 | unassigned    | NULL        | NULL      | NULL         | NULL                | NULL         |
-|         6 | HomeVac S5    | 小美        | 2025-04-15 12:39:42 |              1 |           0 |                0 | unassigned    | NULL        | NULL      | NULL         | NULL                | NULL         |
-|         2 | CleanBot X2   | 阿哲        | 2025-04-10 09:33:14 |              1 |           1 |                5 | completed     | 王主管      | 陳專員    | 陳專員       | 2025-04-11 10:05:00 | NULL         |
-|        17 | CleanBot X1   | Sam         | 2025-03-15 21:12:29 |              0 |           1 |                7 | unassigned    | NULL        | NULL      | NULL         | NULL                | NULL         |
-|        10 | HomeVac S5    | 老王        | 2025-03-05 15:46:10 |              1 |           1 |                1 | unassigned    | NULL        | NULL      | NULL         | NULL                | NULL         |
-|         5 | CleanBot X1   | 小美        | 2025-03-01 11:53:05 |              1 |           1 |                1 | unassigned    | NULL        | NULL      | NULL         | NULL                | NULL         |
-|         1 | CleanBot X1   | 阿哲        | 2025-02-20 08:46:37 |              1 |           1 |                7 | confirmed     | 王主管      | 林專員    | 林專員       | 2025-02-21 11:30:00 | 王主管       |
-|         7 | CleanBot X1   | 老王        | 2025-02-10 13:26:19 |              1 |           1 |                0 | unassigned    | NULL        | NULL      | NULL         | NULL                | NULL         |
-+-----------+---------------+-------------+---------------------+----------------+-------------+------------------+---------------+-------------+-----------+--------------+---------------------+--------------+
-+---------------------+------------+------------------+--------+-----------------------------+
-| acted_at            | admin_name | action           | result | note                        |
-+---------------------+------------+------------------+--------+-----------------------------+
-| 2025-02-21 09:00:00 | 王主管     | assign           | NULL   | 分派給林專員                |
-| 2025-02-21 10:12:00 | 林專員     | open             | NULL   | NULL                        |
-| 2025-02-21 10:20:00 | 林專員     | check_purchase   | pass   | 發票號碼相符                |
-| 2025-02-21 10:45:00 | 林專員     | check_photo      | pass   | 機身背面發燙照片            |
-| 2025-02-21 11:20:00 | 林專員     | check_complaints | pass   | 同型號電池客訴 7 件         |
-| 2025-02-21 11:30:00 | 林專員     | complete         | NULL   | NULL                        |
-| 2025-02-21 16:00:00 | 王主管     | confirm          | NULL   | NULL                        |
-+---------------------+------------+------------------+--------+-----------------------------+
++-----------+---------------+-------------+---------------------+----------------+-------------+------------------+---------------+-----------------------------+--------------------------+-----------------+---------------------+--------------------+
+| review_id | product_model | complainant | posted_at           | light_purchase | light_photo | model_complaints | verify_status | assigned_by                 | assignee                 | completed_by    | completed_at        | confirmed_by       |
++-----------+---------------+-------------+---------------------+----------------+-------------+------------------+---------------+-----------------------------+--------------------------+-----------------+---------------------+--------------------+
+|        18 | CleanBot X2   | Sam         | 2025-09-01 21:59:06 |              1 |           0 |                5 | unassigned    | NULL                        | NULL                     | NULL            | NULL                | NULL               |
+|        15 | HomeVac S7    | Ivy         | 2025-08-20 19:39:15 |              1 |           0 |                5 | assigned      | 地球上最後一隻小汐          | 不要熬夜了傷身體         | NULL            | NULL                | NULL               |
+|         4 | HomeVac S7    | 小美        | 2025-07-01 11:06:28 |              1 |           1 |                5 | in_progress   | 百米七秒雪狐                | 涂涂                     | NULL            | NULL                | NULL               |
+|         9 | HomeVac S7    | 老王        | 2025-06-20 14:59:33 |              1 |           0 |                1 | unassigned    | NULL                        | NULL                     | NULL            | NULL                | NULL               |
+|        14 | CleanBot X1   | Ivy         | 2025-06-15 18:52:38 |              1 |           1 |                7 | in_progress   | 阿土柏謙牽手                | 晨貓子                   | NULL            | NULL                | NULL               |
+|         8 | CleanBot X2   | 老王        | 2025-04-20 14:12:56 |              0 |           1 |                1 | unassigned    | NULL                        | NULL                     | NULL            | NULL                | NULL               |
+|         6 | HomeVac S5    | 小美        | 2025-04-15 12:39:42 |              1 |           0 |                0 | unassigned    | NULL                        | NULL                     | NULL            | NULL                | NULL               |
+|         2 | CleanBot X2   | 阿哲        | 2025-04-10 09:33:14 |              1 |           1 |                5 | completed     | 百米七秒雪狐                | 珍奶加雞排               | 珍奶加雞排      | 2025-04-11 10:05:00 | NULL               |
+|        17 | CleanBot X1   | Sam         | 2025-03-15 21:12:29 |              0 |           1 |                7 | unassigned    | NULL                        | NULL                     | NULL            | NULL                | NULL               |
+|        10 | HomeVac S5    | 老王        | 2025-03-05 15:46:10 |              1 |           1 |                1 | unassigned    | NULL                        | NULL                     | NULL            | NULL                | NULL               |
+|         5 | CleanBot X1   | 小美        | 2025-03-01 11:53:05 |              1 |           1 |                1 | unassigned    | NULL                        | NULL                     | NULL            | NULL                | NULL               |
+|         1 | CleanBot X1   | 阿哲        | 2025-02-20 08:46:37 |              1 |           1 |                7 | confirmed     | 百米七秒雪狐                | 涂涂                     | 涂涂            | 2025-02-21 11:30:00 | 百米七秒雪狐       |
+|         7 | CleanBot X1   | 老王        | 2025-02-10 13:26:19 |              1 |           1 |                0 | unassigned    | NULL                        | NULL                     | NULL            | NULL                | NULL               |
++-----------+---------------+-------------+---------------------+----------------+-------------+------------------+---------------+-----------------------------+--------------------------+-----------------+---------------------+--------------------+
++---------------------+--------------------+------------------+--------+-----------------------------+
+| acted_at            | admin_name         | action           | result | note                        |
++---------------------+--------------------+------------------+--------+-----------------------------+
+| 2025-02-21 09:00:00 | 百米七秒雪狐       | assign           | NULL   | 分派給涂涂                  |
+| 2025-02-21 10:12:00 | 涂涂               | open             | NULL   | NULL                        |
+| 2025-02-21 10:20:00 | 涂涂               | check_purchase   | pass   | 發票號碼相符                |
+| 2025-02-21 10:45:00 | 涂涂               | check_photo      | pass   | 機身背面發燙照片            |
+| 2025-02-21 11:20:00 | 涂涂               | check_complaints | pass   | 同型號電池客訴 7 件         |
+| 2025-02-21 11:30:00 | 涂涂               | complete         | NULL   | NULL                        |
+| 2025-02-21 16:00:00 | 百米七秒雪狐       | confirm          | NULL   | NULL                        |
++---------------------+--------------------+------------------+--------+-----------------------------+
 +-----------+---------------+--------------+-----------------+-------+
 | heat_rank | product_name  | brand        | category        | views |
 +-----------+---------------+--------------+-----------------+-------+
 |         1 | CleanBot X3   | 淨川科技     | 掃地機器人      |    52 |
 |         2 | HomeVac S7    | 家淨電器     | 掃地機器人      |    44 |
-|         3 | DryMax D20    | 家淨電器     | 除濕機          |    38 |
-|         4 | CoolBreeze F1 | 好物家電     | 循環扇          |    33 |
-|         5 | CleanBot X1   | 淨川科技     | 掃地機器人      |    30 |
-|         6 | AirPure A3    | 淨川科技     | 空氣清淨機      |    26 |
-|         7 | DryMax D30    | 家淨電器     | 除濕機          |    22 |
-|         8 | CleanBot X2   | 淨川科技     | 掃地機器人      |    18 |
-|         9 | AirPure A5    | 淨川科技     | 空氣清淨機      |    15 |
-|        10 | HomeVac S5    | 家淨電器     | 掃地機器人      |    12 |
+|         3 | HomeVac S9    | 家淨電器     | 掃地機器人      |    40 |
+|         4 | DryMax D20    | 家淨電器     | 除濕機          |    38 |
+|         5 | BrewMate C1   | 淨川科技     | 咖啡機          |    35 |
+|         6 | CoolBreeze F1 | 好物家電     | 循環扇          |    33 |
+|         7 | CleanBot X1   | 淨川科技     | 掃地機器人      |    30 |
+|         8 | FryLite A6    | 家淨電器     | 氣炸鍋          |    29 |
+|         9 | AirPure A7    | 淨川科技     | 空氣清淨機      |    27 |
+|        10 | AirPure A3    | 淨川科技     | 空氣清淨機      |    26 |
 +-----------+---------------+--------------+-----------------+-------+
++---------------+--------------+-----------------+-------------+-------+
+| product_name  | brand        | category        | launch_date | views |
++---------------+--------------+-----------------+-------------+-------+
+| CleanBot X3   | 淨川科技     | 掃地機器人      | 2025-11-20  |    52 |
+| HomeVac S9    | 家淨電器     | 掃地機器人      | 2025-10-28  |    40 |
+| BrewMate C1   | 淨川科技     | 咖啡機          | 2025-11-15  |    35 |
+| FryLite A6    | 家淨電器     | 氣炸鍋          | 2025-11-25  |    29 |
+| AirPure A7    | 淨川科技     | 空氣清淨機      | 2025-10-05  |    27 |
+| HeatWave H2   | 好物家電     | 電暖器          | 2025-11-12  |    24 |
+| DryMax D40    | 家淨電器     | 除濕機          | 2025-10-12  |    21 |
+| SteamChef S4  | 家淨電器     | 蒸烤爐          | 2025-11-08  |    19 |
+| WashPro W11   | 好物家電     | 洗碗機          | 2025-10-20  |    16 |
+| CoolBreeze F3 | 好物家電     | 循環扇          | 2025-11-03  |    11 |
++---------------+--------------+-----------------+-------------+-------+
 +--------------+-------+
 | company_name | views |
 +--------------+-------+
@@ -138,20 +152,25 @@
 | 阿哲         | C    |     NULL | X3AZ7K2Q   |      0 |     NULL |         0.00 |         0.00 |
 | 怡君         | A    |     NULL | X3YJ5T8W   |      0 |     NULL |         0.00 |         0.00 |
 +--------------+------+----------+------------+--------+----------+--------------+--------------+
-+---------+-------------------------+----------+--------------------+------------+-------------+---------------------+------------------+
-| user_id | email                   | role     | display_name       | membership | login_count | last_login_at       | avg_stay_minutes |
-+---------+-------------------------+----------+--------------------+------------+-------------+---------------------+------------------+
-|       1 | azhe@example.com        | reviewer | 阿哲               | free       |           1 | 2025-12-01 09:00:00 |             25.0 |
-|       2 | xiaomei@example.com     | reviewer | 小美               | paid       |           1 | 2025-12-01 09:06:00 |             36.0 |
-|       3 | admin@example.com       | admin    | 王主管             | free       |           1 | 2025-11-28 08:55:00 |            195.0 |
-|       4 | lin.staff@example.com   | admin    | 林專員             | free       |           0 | NULL                |             NULL |
-|       5 | chen.staff@example.com  | admin    | 陳專員             | free       |           0 | NULL                |             NULL |
-|       6 | pr@jingchuan.example    | company  | 淨川科技公關       | free       |           1 | 2025-11-28 10:00:00 |             40.0 |
-|       7 | pr@homeclean.example    | company  | 家淨電器公關       | free       |           0 | NULL                |             NULL |
-|       8 | member.paid@example.com | member   | 怡君               | paid       |           1 | 2025-11-29 20:10:00 |             12.0 |
-|       9 | guest@example.com       | member   | 路人甲             | free       |           0 | NULL                |             NULL |
-|      10 | ken@example.com         | reviewer | Ken                | paid       |           0 | NULL                |             NULL |
-|      11 | ivy@example.com         | reviewer | Ivy                | free       |           0 | NULL                |             NULL |
-|      12 | sam@example.com         | reviewer | Sam                | paid       |           0 | NULL                |             NULL |
-|      13 | laowang@example.com     | reviewer | 老王               | free       |           0 | NULL                |             NULL |
-+---------+-------------------------+----------+--------------------+------------+-------------+---------------------+------------------+
++---------+-------------------------+----------+-----------------------------+------------+-------------+---------------------+------------------+
+| user_id | email                   | role     | display_name                | membership | login_count | last_login_at       | avg_stay_minutes |
++---------+-------------------------+----------+-----------------------------+------------+-------------+---------------------+------------------+
+|       1 | azhe@example.com        | reviewer | 阿哲                        | free       |           1 | 2025-12-01 09:00:00 |             25.0 |
+|       2 | xiaomei@example.com     | reviewer | 小美                        | paid       |           1 | 2025-12-01 09:06:00 |             36.0 |
+|       3 | admin@example.com       | admin    | 百米七秒雪狐                | free       |           1 | 2025-11-28 08:55:00 |            195.0 |
+|       4 | lin.staff@example.com   | admin    | 涂涂                        | free       |           0 | NULL                |             NULL |
+|       5 | chen.staff@example.com  | admin    | 珍奶加雞排                  | free       |           0 | NULL                |             NULL |
+|       6 | pr@jingchuan.example    | company  | 淨川科技公關                | free       |           1 | 2025-11-28 10:00:00 |             40.0 |
+|       7 | pr@homeclean.example    | company  | 家淨電器公關                | free       |           0 | NULL                |             NULL |
+|       8 | member.paid@example.com | member   | 怡君                        | paid       |           1 | 2025-11-29 20:10:00 |             12.0 |
+|       9 | guest@example.com       | member   | 路人甲                      | free       |           0 | NULL                |             NULL |
+|      10 | ken@example.com         | reviewer | Ken                         | paid       |           0 | NULL                |             NULL |
+|      11 | ivy@example.com         | reviewer | Ivy                         | free       |           0 | NULL                |             NULL |
+|      12 | sam@example.com         | reviewer | Sam                         | paid       |           0 | NULL                |             NULL |
+|      13 | laowang@example.com     | reviewer | 老王                        | free       |           0 | NULL                |             NULL |
+|      14 | sup.xiao@example.com    | admin    | 地球上最後一隻小汐          | free       |           0 | NULL                |             NULL |
+|      15 | sup.atu@example.com     | admin    | 阿土柏謙牽手                | free       |           0 | NULL                |             NULL |
+|      16 | staff.sleep@example.com | admin    | 不要熬夜了傷身體            | free       |           0 | NULL                |             NULL |
+|      17 | staff.cat@example.com   | admin    | 晨貓子                      | free       |           0 | NULL                |             NULL |
+|      18 | staff.feed@example.com  | admin    | 灑貓糧                      | free       |           0 | NULL                |             NULL |
++---------+-------------------------+----------+-----------------------------+------------+-------------+---------------------+------------------+
