@@ -137,7 +137,7 @@ SELECT VERSION();
 在 GitHub 專案頁按綠色 **Code → Download ZIP**，解壓縮後把整個資料夾改名為 `rating-mysql`，放到桌面（`C:\Users\你的帳號\Desktop\rating-mysql\`）。
 
 **檢查**：開啟該資料夾。
-**應該看到** `sql`、`docs`、`examples` 三個資料夾與 `README.md`。`sql` 資料夾內有 `01_schema.sql` 到 `06_users.sql`、`all_in_one.sql`、`run_all.sql`。
+**應該看到** `sql`、`docs`、`examples` 三個資料夾與 `README.md`。`sql` 資料夾內有 `01_schema.sql` 到 `07_company_views.sql`、`all_in_one.sql`、`run_all.sql`。
 
 ## 階段 4：執行 SQL（Workbench）
 
@@ -162,7 +162,7 @@ Workbench 選單 **File → Open SQL Script...**，選 `rating-mysql\sql\all_in_
 
 **應該看到**：出現 `rating_db`。展開後：
 
-- **Tables**：`issue_types`、`login_attempts`、`products`、`reviewer_scores`、`reviewers`、`reviews`、`users`、`warranty_records`（8 張）
+- **Tables**：`issue_types`、`login_attempts`、`products`、`reviewer_scores`、`reviewers`、`reviews`、`users`、`warranty_records`、`companies`、`company_profile_views`（10 張）
 - **Views**：`v_product_summary`、`v_review_validation`（2 個）
 - **Stored Procedures**：`sp_calc_reviewer_scores`、`sp_reviewer_report`（2 個）
 
@@ -212,7 +212,7 @@ CALL sp_reviewer_report(2);
 2. 連線選剛才的本機連線，按 Next，輸入密碼。
 3. 勾選 `rating_db`，一路按 Next，最後按 Execute、Finish。
 
-**應該看到**：一張 8 個方塊的圖，方塊之間以線連接，與 README 中的 ER 圖關係相同。可用 **File → Export → Export as PNG** 輸出。
+**應該看到**：一張 10 個方塊的圖，方塊之間以線連接，與 README 中的 ER 圖關係相同。可用 **File → Export → Export as PNG** 輸出。
 
 ## 另一種執行方式：命令列
 
@@ -230,7 +230,7 @@ cd /d %USERPROFILE%\Desktop\rating-mysql\sql
 source run_all.sql
 ```
 
-**應該看到**：畫面印出多個以 `+----` 框起來的表格，其中「準確度高於全體平均的評論者」為阿哲與 Ivy，最後一個表格是會員帳號清單（3 個帳號）。
+**應該看到**：畫面印出多個以 `+----` 框起來的表格，其中「準確度高於全體平均的評論者」為阿哲與 Ivy，接著是會員帳號清單，最後兩個表格是企業參訪排行 TOP5（第一名 Ken，18 次）與優先扶持名單（阿哲、Ivy）。
 
 `chcp 65001` 讓命令提示字元正確顯示中文，畫面會先印出 `Active code page: 65001`。
 

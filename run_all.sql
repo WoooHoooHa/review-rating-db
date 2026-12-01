@@ -5,3 +5,4 @@ source 03_views.sql
 source 04_procedures.sql
 source 05_demo_queries.sql
 source 06_users.sql
+source 07_company_views.sql

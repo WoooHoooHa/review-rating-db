@@ -3,8 +3,8 @@
 以保固維修紀錄「事後驗證」評論準確度的評鑑資料庫。評論者在評論中指出產品可能出現的問題；之後企業匯入的保固紀錄若出現同類故障，該則評論判定為「事後被證實」，評論者依預測準確度取得貢獻分。
 
 - **技術**：MySQL 8.0 / 8.4、SQL（DDL、DML、檢視表、預存程序、交易、視窗函式）、Python（bcrypt 密碼雜湊示範）
-- **規模**：8 張資料表、2 個檢視表、2 個預存程序、8 段示範查詢，附範例資料可直接執行
-- **線上 Demo**：`demo.html`，瀏覽器直接查看評論者分數、產品評分、每段 SQL 與執行結果、資料表內容，不需安裝 MySQL（以 GitHub Pages 發布，網址見右側 About）
+- **規模**：10 張資料表、2 個檢視表、2 個預存程序、10 段示範查詢，附範例資料可直接執行
+- **線上 Demo**：`demo.html`，瀏覽器直接查看評論者分數、產品評分、企業參訪排行 TOP5、每段 SQL 與執行結果、資料表內容，不需安裝 MySQL（以 GitHub Pages 發布，網址見右側 About）
 - **其他頁面**：系統藍圖 `index.html`、作品說明 `portfolio.html`
 
 ## 解決的問題
@@ -27,6 +27,8 @@ erDiagram
     reviewers       ||--o{ reviewer_scores  : "每次計算一筆"
     reviewers       ||--o| users            : "登入帳號"
     users           ||--o{ login_attempts   : "登入紀錄"
+    companies       ||--o{ company_profile_views : "點擊"
+    reviewers       ||--o{ company_profile_views : "被參訪"
 
     products {
         INT product_id PK
@@ -79,6 +81,19 @@ erDiagram
         BOOLEAN success
         DATETIME attempted_at
     }
+    companies {
+        INT company_id PK
+        VARCHAR company_name UK
+        VARCHAR industry
+        ENUM plan "basic / pro"
+    }
+    company_profile_views {
+        BIGINT view_id PK
+        INT company_id FK
+        INT reviewer_id FK
+        DATETIME viewed_at
+        ENUM source "search / product_page / report / ranking"
+    }
 ```
 
 評鑑核心 6 張表的完整欄位圖：[docs/er_diagram.png](docs/er_diagram.png)
@@ -95,6 +110,8 @@ erDiagram
 | `reviewer_scores` | 評論者分數，主鍵為（計算日期, 評論者），每次計算另存一筆 |
 | `users` | 會員帳號，密碼只存 bcrypt 雜湊值 |
 | `login_attempts` | 登入紀錄，成功與失敗都記錄，供稽核與帳號鎖定 |
+| `companies` | 企業客戶 |
+| `company_profile_views` | 企業點進評論者頁面的紀錄，一次點擊一筆 |
 
 ## 驗證與計分規則
 
@@ -112,6 +129,24 @@ erDiagram
 - 註冊與登入流程範例：[examples/auth_demo.py](examples/auth_demo.py)（參數化查詢，防 SQL injection）。
 
 範例帳號 `azhe@example.com`、`xiaomei@example.com`、`admin@example.com`，密碼皆為 `Demo1234!`。三筆雜湊值互不相同，因為 bcrypt 每次使用隨機 salt。
+
+## 企業參訪排行 TOP5
+
+企業客戶每次點進評論者（KOL）頁面記錄一筆。第三方公司有曝光或行銷資源時，依排行決定投放對象，並找出「判斷準但沒人看」的評論者優先扶持。流量只用於資源分配，不進入計分公式。
+
+`07_company_views.sql` 的 Q9（2025 年 11 月，共 60 筆點擊）：
+
+| 排名 | 評論者 | 會員 | 企業參訪 | 來訪企業數 | 準確度 |
+|---|---|---|---|---|---|
+| 1 | Ken | paid | 18 | 4 | —（只發推廣） |
+| 2 | Sam | paid | 14 | 5 | 50.0% |
+| 3 | 小美 | paid | 12 | 5 | 33.3% |
+| 4 | 老王 | free | 8 | 4 | 0.0% |
+| 5 | Ivy | free | 5 | 3 | 100.0% |
+
+Q10 優先扶持名單（準確度 ≥ 50%、參訪低於平均 10.0 次）：阿哲（3 次，100%）、Ivy（5 次，100%）。流量第一的 Ken 沒有任何預測，準確度最高的阿哲流量最低，流量與判斷品質並不一致，這正是需要主動分配資源的原因。
+
+使用技術：CTE（`WITH`）、視窗函式 `RANK()`、`COUNT(DISTINCT)`、條件聚合、`LIMIT`。
 
 ## 執行結果
 
@@ -140,7 +175,7 @@ erDiagram
 | GROUP BY、條件聚合 | `SUM(status = 'confirmed')`、`AVG(CASE WHEN ...)` |
 | 檢視表 | 驗證規則集中在 `v_review_validation`，其他查詢共用 |
 | 預存程序、交易、錯誤處理 | `sp_calc_reviewer_scores`：`START TRANSACTION` 包住刪除與寫入，發生錯誤即 `ROLLBACK` |
-| 子查詢、視窗函式 | `05_demo_queries.sql` 的 Q6（`ROW_NUMBER`）、Q7 |
+| 子查詢、視窗函式、CTE | `05_demo_queries.sql` 的 Q6（`ROW_NUMBER`）、Q7；`07_company_views.sql` 的 Q9（`RANK`）、Q10（`WITH`） |
 
 ## 設計決策
 
@@ -164,7 +199,8 @@ erDiagram
 │   ├── 04_procedures.sql     預存程序 sp_calc_reviewer_scores、sp_reviewer_report
 │   ├── 05_demo_queries.sql   7 段示範查詢
 │   ├── 06_users.sql          會員帳號與登入紀錄（bcrypt）
-│   ├── all_in_one.sql        以上 6 個檔案合併，給 MySQL Workbench 一次執行
+│   ├── 07_company_views.sql  企業參訪紀錄、TOP5 排行、優先扶持名單
+│   ├── all_in_one.sql        以上 7 個檔案合併，給 MySQL Workbench 一次執行
 │   └── run_all.sql           給命令列 source 使用
 ├── examples/auth_demo.py     註冊與登入示範（Python + bcrypt）
 ├── docs/
