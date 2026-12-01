@@ -4,7 +4,7 @@
 
 - **技術**：MySQL 8.0 / 8.4、SQL（DDL、DML、檢視表、預存程序、交易、視窗函式）、Python（bcrypt 密碼雜湊示範）
 - **規模**：10 張資料表、2 個檢視表、2 個預存程序、10 段示範查詢，附範例資料可直接執行
-- **線上 Demo**：`demo.html`，瀏覽器直接查看評論者分數、產品評分、企業參訪排行 TOP5、每段 SQL 與執行結果、資料表內容，不需安裝 MySQL（以 GitHub Pages 發布，網址見右側 About）
+- **線上 Demo**：`demo.html`，右上角切換 Admin、Company、KOL、unpaid User、User 五種帳號類型，各自看到不同的畫面（KOL 排行、最新評論、產品評分、企業參訪排行 TOP5 等）。頁面只呈現查詢結果，不需安裝 MySQL（以 GitHub Pages 發布，網址見右側 About）
 - **其他頁面**：系統藍圖 `index.html`、作品說明 `portfolio.html`
 
 ## 解決的問題
@@ -207,7 +207,7 @@ Q10 優先扶持名單（準確度 ≥ 50%、參訪低於平均 10.0 次）：�
 │   ├── INSTALL_WINDOWS.md    Windows 安裝與執行步驟
 │   ├── er_diagram.png        評鑑核心 ER 圖
 │   └── sample_output.txt     全部腳本的實際執行輸出
-├── demo.html                 線上 Demo（資料取自 MySQL 實際執行結果）
+├── demo.html                 線上 Demo，五種帳號類型（資料取自 MySQL 實際執行結果）
 ├── index.html                系統藍圖（GitHub Pages 首頁）
 └── portfolio.html            作品說明頁
 ```

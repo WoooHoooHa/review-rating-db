@@ -1,5 +1,14 @@
 # 版本紀錄
 
+## v3.0：帳號類型切換
+
+- Demo 右上角切換 Admin、Company、KOL、unpaid User、User，各身分看到不同區塊
+- 主視覺「KOL幫你寫客訴!!」；unpaid User 的 KOL 明細加上馬賽克與升級文案
+- 頁面移除 SQL 程式碼與計分公式，只呈現結果；欄位改為中文
+- 區塊改名：最新評論、評論準確度 TOP10、我的預測明細、依會員類型比較平均準確度
+- 一般會員只看得到自己的帳號資料
+- ER 圖嵌入頁面，單獨開啟也能顯示
+
 ## v2.0：企業參訪排行 TOP5
 
 - 新增 `companies`、`company_profile_views`（`sql/07_company_views.sql`）
